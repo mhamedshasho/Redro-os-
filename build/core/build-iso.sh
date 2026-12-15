@@ -6,7 +6,7 @@ RESULT_DIR="/results/iso-output"
 LOG_FILE="/results/redro-core-build.log"
 KS="/workspace/build/core/redro-core.ks"
 RELEASEVER="45"
-MAX_BYTES="1700000000"
+MAX_BYTES="2000000000"
 
 mkdir -p "$BUILD_DIR" "$RESULT_DIR"
 rm -f "$LOG_FILE"
@@ -49,20 +49,29 @@ fi
     printf 'ISO: %s\nBytes: %s\nDecimal GB: %.3f\nSHA-256: %s\n' \
       "$(basename "$iso")" "$bytes" "$(awk -v n="$bytes" 'BEGIN {print n/1000000000}')" "$sha"
     if (( bytes < MAX_BYTES )); then
-      echo "Size target: PASS (< 1,700,000,000 bytes)"
+      echo "Size limit: PASS (< 2,000,000,000 bytes)"
     else
-      echo "Size target: NOT MET (image retained; no essential components removed)"
+      echo "Size limit: FAIL (must be strictly below 2,000,000,000 bytes)"
     fi
     echo
   done
 } | tee "$RESULT_DIR/BUILD-REPORT.txt"
 
 for iso in "${ISOS[@]}"; do
+  bytes="$(stat -c '%s' "$iso")"
+  if (( bytes >= MAX_BYTES )); then
+    echo "ERROR: ISO exceeds the strict 2 GB release limit: $bytes bytes." >&2
+    exit 21
+  fi
+done
+
+for iso in "${ISOS[@]}"; do
   xorriso -indev "$iso" -find / -name vmlinuz -print > "$RESULT_DIR/iso-kernel-files.txt" 2>&1
   grep -qi 'vmlinuz' "$RESULT_DIR/iso-kernel-files.txt"
   xorriso -indev "$iso" -find / -name initrd.img -print > "$RESULT_DIR/iso-initrd-files.txt" 2>&1
   grep -qi 'initrd.img' "$RESULT_DIR/iso-initrd-files.txt"
-  xorriso -indev "$iso" -find / -name BOOTX64.EFI -print > "$RESULT_DIR/iso-uefi-files.txt" 2>&1 || true
+  xorriso -indev "$iso" -find / -name BOOTX64.EFI -print > "$RESULT_DIR/iso-uefi-files.txt" 2>&1
+  grep -qi 'BOOTX64.EFI' "$RESULT_DIR/iso-uefi-files.txt"
 done
 
 find "$RESULT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
