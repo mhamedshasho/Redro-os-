@@ -4,12 +4,13 @@ set -Eeuo pipefail
 BUILD_DIR="/var/tmp/redro-core-build"
 RESULT_DIR="/results/iso-output"
 LOG_FILE="/results/redro-core-build.log"
+LMC_LOG="/results/livemedia-creator.log"
 KS="/workspace/build/core/redro-core.ks"
 RELEASEVER="45"
 MAX_BYTES="1700000000"
 
 mkdir -p "$BUILD_DIR" "$RESULT_DIR"
-rm -f "$LOG_FILE"
+rm -f "$LOG_FILE" "$LMC_LOG"
 exec > >(tee -a "$LOG_FILE") 2>&1
 trap 'status=$?; echo "BUILD_EXIT_CODE=$status"; echo "BUILD_FINISHED_UTC=$(date -u +%FT%TZ)"; df -h; df -ih; exit "$status"' EXIT
 rm -rf "$RESULT_DIR"
@@ -22,11 +23,17 @@ command -v load_policy >/dev/null
 test -s /usr/lib/grub/i386-pc/moddep.lst
 ksvalidator "$KS"
 
+echo "BUILD_TOOL_VERSIONS_BEGIN"
+rpm -q lorax-lmc-novirt lorax anaconda xorriso 2>&1 || true
+echo "BUILD_TOOL_VERSIONS_END"
+
 timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
   --make-iso \
+  --iso-only \
   --no-virt \
   --ks "$KS" \
   --resultdir "$RESULT_DIR" \
+  --logfile "$LMC_LOG" \
   --project "Redro OS Core" \
   --releasever "$RELEASEVER" \
   --volid "REDRO_OS_CORE" \
@@ -34,7 +41,16 @@ timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
 
 mapfile -t ISOS < <(find "$RESULT_DIR" -maxdepth 1 -type f -iname '*.iso' -printf '%p\n' | sort)
 if [[ "${#ISOS[@]}" -eq 0 ]]; then
-  echo "ERROR: Build completed without producing an ISO." >&2
+  echo "ERROR: livemedia-creator returned success but no top-level ISO exists in $RESULT_DIR." >&2
+  echo "RESULT_DIRECTORY_CONTENTS_BEGIN"
+  find "$RESULT_DIR" -maxdepth 4 -type f -printf '%p %s bytes\n' 2>&1 | sort || true
+  echo "RESULT_DIRECTORY_CONTENTS_END"
+  echo "LIVEMEDIA_CREATOR_LOG_TAIL_BEGIN"
+  tail -n 300 "$LMC_LOG" 2>&1 || true
+  echo "LIVEMEDIA_CREATOR_LOG_TAIL_END"
+  echo "ANACONDA_LOG_FILES_BEGIN"
+  find /results -maxdepth 4 -type f -name '*.log' -printf '%p %s bytes\n' 2>&1 | sort || true
+  echo "ANACONDA_LOG_FILES_END"
   exit 20
 fi
 

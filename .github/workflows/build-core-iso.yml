@@ -34,6 +34,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y podman
           mkdir -p "${RUNNER_TEMP}/redro-results"
+          {
+            echo "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
+            echo "GITHUB_REF=$GITHUB_REF"
+            echo "GITHUB_SHA=$GITHUB_SHA"
+            echo "GITHUB_RUN_ID=$GITHUB_RUN_ID"
+            echo "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
+            echo "RUNNER_OS=$RUNNER_OS"
+            echo "RUNNER_ARCH=$RUNNER_ARCH"
+          } > "${RUNNER_TEMP}/redro-results/build-context.txt"
 
       - name: Build Fedora live image
         run: |
@@ -62,7 +71,10 @@ jobs:
         with:
           name: redro-os-core-diagnostics-${{ github.run_number }}
           path: |
+            ${{ runner.temp }}/redro-results/build-context.txt
             ${{ runner.temp }}/redro-results/redro-core-build.log
+            ${{ runner.temp }}/redro-results/livemedia-creator.log
+            ${{ runner.temp }}/redro-results/*.log
             ${{ runner.temp }}/redro-results/iso-output/iso-*.txt
           if-no-files-found: warn
           retention-days: 14
