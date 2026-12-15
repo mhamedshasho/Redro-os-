@@ -47,7 +47,7 @@ systemctl enable NetworkManager
 install -d -m 0755 /etc/systemd/system/graphical.target.wants
 ln -sfn /usr/lib/systemd/system/sddm.service /etc/systemd/system/graphical.target.wants/sddm.service
 useradd --create-home --groups wheel redro
-echo 'redro:12345678910mhamed' | chpasswd
+passwd -d redro
 install -d -m 0755 /etc/sddm.conf.d
 cat > /etc/sddm.conf.d/redro-autologin.conf <<'EOF'
 [Autologin]

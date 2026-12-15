@@ -3,21 +3,26 @@ set -Eeuo pipefail
 
 BUILD_DIR="/var/tmp/redro-core-build"
 RESULT_DIR="/results/iso-output"
+LOG_FILE="/results/redro-core-build.log"
 KS="/workspace/build/core/redro-core.ks"
 RELEASEVER="45"
 MAX_BYTES="1700000000"
 
-mkdir -p "$BUILD_DIR"
+mkdir -p "$BUILD_DIR" "$RESULT_DIR"
+rm -f "$LOG_FILE"
+exec > >(tee -a "$LOG_FILE") 2>&1
+trap 'status=$?; echo "BUILD_EXIT_CODE=$status"; echo "BUILD_FINISHED_UTC=$(date -u +%FT%TZ)"; df -h; df -ih; exit "$status"' EXIT
 rm -rf "$RESULT_DIR"
-dnf -y upgrade --refresh
-dnf -y install lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux git-core policycoreutils selinux-policy-targeted
+timeout --signal=TERM --kill-after=60 5400 dnf -y upgrade --refresh --setopt=retries=3 --setopt=timeout=30
+timeout --signal=TERM --kill-after=60 5400 dnf -y install --setopt=retries=3 --setopt=timeout=30 lorax-lmc-novirt pykickstart qemu-img xorriso isomd5sum squashfs-tools syslinux grub2-pc-modules git-core policycoreutils selinux-policy-targeted
 
 command -v livemedia-creator >/dev/null
 command -v ksvalidator >/dev/null
 command -v load_policy >/dev/null
+test -s /usr/lib/grub/i386-pc/moddep.lst
 ksvalidator "$KS"
 
-livemedia-creator \
+timeout --signal=TERM --kill-after=300 14400 livemedia-creator \
   --make-iso \
   --no-virt \
   --ks "$KS" \
