@@ -27,8 +27,7 @@ sudo
 curl
 wget
 ca-certificates
-neofetch
-live-installer
+fastfetch
 unattended-upgrades
 zram-tools
 xdg-utils
