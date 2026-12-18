@@ -38,7 +38,7 @@ A successful build alone does not establish hardware compatibility. Test BIOS/UE
 
 The XFCE desktop uses the Redro-Classic dark charcoal theme with restrained red accents, a custom Redro Core Light wallpaper, a compact 32-pixel panel, and small system fonts. The greeter uses the same visual identity. Default XFCE settings disable window compositing, shadows, and animation-heavy effects to reduce graphics and memory overhead. Defaults are installed through `/etc/skel` for newly created users.
 
-The system includes `zram-tools`, configured for zstd-compressed RAM swap at 25 percent of physical memory, with high swap priority. This can reduce memory pressure on low-RAM machines, at the cost of some CPU time when memory is compressed. It does not replace physical RAM.
+The system includes `zram-tools`, configured for LZ4-compressed RAM swap with a maximum size of 50 percent of physical memory and priority 100. ZRAM allocates memory as needed and can reduce memory pressure on low-RAM machines, at the cost of CPU time during compression. It does not replace physical RAM.
 
 The design target includes older standard-definition displays such as 1024x768 and common 1366x768 laptop panels. The wallpaper is authored at 1024x768 and scales to other resolutions.
 
