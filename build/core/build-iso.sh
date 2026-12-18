@@ -15,7 +15,7 @@ INVENTORY_CAPTURE="${REDRO_INVENTORY_CAPTURE:-/workspace/build/core/capture-targ
 TARGET_REQUIREMENTS_CHECK="${REDRO_TARGET_REQUIREMENTS_CHECK:-/workspace/build/core/validate-target-package-requirements.sh}"
 TARGET_REQUIREMENTS_TEST_SCRIPT="${REDRO_TARGET_REQUIREMENTS_TEST_SCRIPT:-/workspace/build/core/tests/test-target-package-requirements.sh}"
 RELEASEVER="45"
-MAX_BYTES="${REDRO_MAX_ISO_BYTES:-2000000000}"
+MAX_BYTES="${REDRO_MAX_ISO_BYTES:-1700000000}"
 
 fail() {
   local code="$1"
@@ -97,6 +97,9 @@ printf '%s\n' 'CORE_PACKAGE_PROFILE_REGRESSION_TEST_PASS'
 printf '%s\n' 'TARGET_PACKAGE_REQUIREMENTS_REGRESSION_TEST_BEGIN'
 bash "$TARGET_REQUIREMENTS_TEST_SCRIPT" "$TARGET_REQUIREMENTS_CHECK"
 printf '%s\n' 'TARGET_PACKAGE_REQUIREMENTS_REGRESSION_TEST_PASS'
+printf '%s\n' 'ISO_SIZE_POLICY_REGRESSION_TEST_BEGIN'
+bash /workspace/build/core/tests/test-iso-size-policy.sh
+printf '%s\n' 'ISO_SIZE_POLICY_REGRESSION_TEST_PASS'
 
 printf '%s\n' 'BUILD_TOOL_VERSIONS_BEGIN'
 rpm -q lorax-lmc-novirt lorax pykickstart xorriso isomd5sum squashfs-tools 2>&1 || true
