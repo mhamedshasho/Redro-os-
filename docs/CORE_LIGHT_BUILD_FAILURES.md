@@ -12,12 +12,19 @@ The project already configures the supported Debian live installer integration w
 
 The build also logged certificate verification errors while contacting the Debian Security archive. The Core Light profile now uses the official `security.debian.org` Trixie Security archive over HTTP during bootstrap. APT's signed Release metadata and package signature verification remain enabled; no `trusted=yes`, unauthenticated package option, or global TLS-verification bypass is configured.
 
+## Second failure found during the repair build
+
+The next build passed package installation for the main profile but failed in live-build's `lb_chroot_live-packages` stage. Its default init-system selection attempted to install `live-config-sysvinit` and `sysvinit-core`, which conflict with the explicitly selected `systemd-sysv` package.
+
+The supported live-build configuration option is `--initsystem systemd`. The repair now sets that option explicitly and checks for it in the package-profile regression test.
+
 ## Changes made on the repair branch
 
 - Replaced Neofetch with Fastfetch and updated the terminal branding hook.
 - Removed the unavailable `live-installer` package while preserving `--debian-installer live`.
 - Updated the Debian Security archive entry.
 - Added package-list regression checks and integrated them before the ISO build.
+- Explicitly selected systemd with live-build's `--initsystem systemd` option to prevent the default SysVinit backend from being installed.
 - Added shell syntax and whitespace validation to the GitHub Actions workflow.
 
 ## Validation state
