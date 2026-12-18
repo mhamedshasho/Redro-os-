@@ -28,7 +28,6 @@ Both editions are native Linux systems. Redro does not modify or redistribute Wi
 - Base: Fedora Linux 45, KDE Plasma, x86_64.
 - ISO size: 1,946,347,520 bytes (1.946348 decimal GB). This exceeds the current Core acceptance target of 1,700,000,000 bytes and is therefore not compliant with the target.
 - SHA-256: `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`.
-- Build: [GitHub Actions Build #57](https://github.com/mhamedshasho/Redro-os-/actions/runs/50095415986).
 - Release: [Redro OS Core ISO 57 (Experimental)](https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-57).
 - The release includes the ISO, a BitTorrent `.torrent` file, and SHA-256 checksum files.
 - Automated ISO structure, size, kernel/initramfs, BIOS/UEFI boot-entry, and UEFI loader checks passed.
