@@ -29,6 +29,7 @@ lb config \
   --compression xz \
   --security false \
   --linux-packages none \
+  --initsystem systemd \
   --debian-installer live \
   --debian-installer-gui false \
   --apt-recommends false \
