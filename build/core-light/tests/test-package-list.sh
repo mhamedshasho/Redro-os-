@@ -32,6 +32,10 @@ grep -Fq -- '--debian-installer live' "$BUILD_SCRIPT" || {
   echo 'Core Light must retain the Debian live installer integration.' >&2
   exit 1
 }
+grep -Fq -- '--initsystem systemd' "$BUILD_SCRIPT" || {
+  echo 'Core Light live-build must explicitly select systemd to avoid the SysVinit package conflict.' >&2
+  exit 1
+}
 
 grep -Fq 'fastfetch --logo-type file --logo /usr/local/share/redro/neofetch-logo.txt' "$PROFILE_SCRIPT" || {
   echo 'Interactive Redro terminal branding must use Fastfetch.' >&2
