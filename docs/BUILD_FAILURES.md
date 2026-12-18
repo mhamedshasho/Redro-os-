@@ -15,7 +15,7 @@ This change is limited to Fedora Core package resolution. It does not change:
 - the Fedora base release or official repositories;
 - the Redro wallpaper artwork or default wallpaper;
 - SELinux, firewalld, user creation, or installer behavior;
-- the ISO size limit or release policy.
+- the Fedora Core size target, which is enforced separately by the build and validation scripts.
 
 ## Validation status
 
