@@ -7,8 +7,9 @@ SECURITY_LIST="${2:-$TEST_DIR/../config/archives/redro-security.list.chroot}"
 BUILD_SCRIPT="${3:-$TEST_DIR/../build-iso.sh}"
 PROFILE_SCRIPT="$TEST_DIR/../config/includes.chroot/etc/profile.d/redro-neofetch.sh"
 BRANDING_HOOK="$TEST_DIR/../config/hooks/normal/0200-redro-branding.hook.chroot"
+ZRAM_CONFIG="$TEST_DIR/../config/includes.chroot/etc/default/zramswap"
 
-for file in "$PACKAGE_LIST" "$SECURITY_LIST" "$BUILD_SCRIPT" "$PROFILE_SCRIPT" "$BRANDING_HOOK"; do
+for file in "$PACKAGE_LIST" "$SECURITY_LIST" "$BUILD_SCRIPT" "$PROFILE_SCRIPT" "$BRANDING_HOOK" "$ZRAM_CONFIG"; do
   [[ -s "$file" ]] || { echo "Required Core Light build file is missing: $file" >&2; exit 1; }
 done
 
@@ -40,6 +41,9 @@ grep -Fq 'fastfetch --logo-type file --logo /usr/local/share/redro/neofetch-logo
   echo 'The branding hook must install a Fastfetch-compatible terminal profile.' >&2
   exit 1
 }
+grep -Fxq 'ALGO=lz4' "$ZRAM_CONFIG" || { echo 'Core Light must use the documented low-overhead LZ4 ZRAM algorithm.' >&2; exit 1; }
+grep -Fxq 'PERCENT=50' "$ZRAM_CONFIG" || { echo 'Core Light ZRAM maximum must remain 50 percent of RAM.' >&2; exit 1; }
+grep -Fxq 'PRIORITY=100' "$ZRAM_CONFIG" || { echo 'Core Light ZRAM swap priority must remain 100.' >&2; exit 1; }
 
 if grep -Eiq 'trusted=yes|allow-unauthenticated|Verify-Peer[[:space:]]*=[[:space:]]*false|Verify-Host[[:space:]]*=[[:space:]]*false' "$SECURITY_LIST" "$BUILD_SCRIPT"; then
   echo 'Core Light must not bypass APT repository authentication or TLS verification globally.' >&2
