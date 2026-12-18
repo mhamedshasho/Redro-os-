@@ -9,6 +9,7 @@
 - NetworkManager
 - PipeWire
 - Firefox ESR
+- Fastfetch (replacing the unavailable Neofetch package in Debian 13)
 - Noto fonts
 
 ## ISO acceptance target
@@ -19,9 +20,9 @@ The build rejects any ISO at or above 1,500,000,000 bytes (1.5 decimal GB). The 
 
 Core Light uses Debian's official Trixie repositories. The security archive is configured as:
 
-`https://security.debian.org/debian-security trixie-security`
+`http://security.debian.org/debian-security trixie-security`
 
-The live-build default security-suite mapping is disabled because it generates the obsolete `trixie/updates` path. The correct Trixie security repository is added explicitly.
+The live-build default security-suite mapping is disabled because it generates the obsolete `trixie/updates` path. The correct Trixie security repository is added explicitly over HTTP during the bootstrap stage, before the live system's CA bundle is installed. APT still verifies the signed Release metadata and package signatures; HTTPS is not used as a substitute for APT's repository authentication.
 
 The installed system includes `unattended-upgrades` and APT periodic settings to refresh package indexes and automatically install Debian Security updates daily. Automatic reboot is disabled. Updates require an internet connection and access to Debian mirrors. Users can also update manually with `sudo apt update && sudo apt upgrade`.
 
