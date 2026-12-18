@@ -66,6 +66,7 @@ Review licenses and attribution for every application and asset before distribut
 - [Installation guide](docs/INSTALLATION.md)
 - [Security model](docs/SECURITY.md)
 - [ISO size budget](docs/ISO_SIZE_BUDGET.md)
+- [Measured ISO size analysis](docs/ISO_SIZE_ANALYSIS.md)
 - [Wallpaper and artwork policy](docs/WALLPAPER_POLICY.md)
 - [Changelog](CHANGELOG.md)
 
