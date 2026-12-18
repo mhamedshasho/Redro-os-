@@ -22,7 +22,7 @@ Core Light uses Debian's official Trixie repositories. The security archive is c
 
 `http://security.debian.org/debian-security trixie-security`
 
-The live-build default security-suite mapping is disabled because it generates the obsolete `trixie/updates` path. The correct Trixie security repository is added explicitly over HTTP during the bootstrap stage, before the live system's CA bundle is installed. APT still verifies the signed Release metadata and package signatures; HTTPS is not used as a substitute for APT's repository authentication.
+The live-build default security-suite mapping is disabled because it generates the obsolete `trixie/updates` path. The init system is explicitly selected with `--initsystem systemd` so live-build does not select the conflicting SysVinit backend. The correct Trixie security repository is added explicitly over HTTP during the bootstrap stage, before the live system's CA bundle is installed. APT still verifies the signed Release metadata and package signatures; HTTPS is not used as a substitute for APT's repository authentication.
 
 The installed system includes `unattended-upgrades` and APT periodic settings to refresh package indexes and automatically install Debian Security updates daily. Automatic reboot is disabled. Updates require an internet connection and access to Debian mirrors. Users can also update manually with `sudo apt update && sudo apt upgrade`.
 
