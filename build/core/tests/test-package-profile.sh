@@ -62,6 +62,22 @@ if grep -Fxq -- '-qt6-qtpdf' "$KS"; then
   exit 1
 fi
 
+for required_background_package in \
+  kde-settings-plasma \
+  desktop-backgrounds-compat \
+  desktop-backgrounds-kde \
+  f45-backgrounds-base \
+  f45-backgrounds-kde; do
+  grep -Fxq -- "$required_background_package" "$KS" || {
+    echo "Core profile is missing a required SDDM/Plasma background dependency: $required_background_package" >&2
+    exit 1
+  }
+done
+if grep -Fxq -- '-plasma-workspace-wallpapers' "$KS"; then
+  echo 'Core profile must not exclude the KDE wallpaper compatibility package while SDDM and Plasma require Fedora 45 background dependencies.' >&2
+  exit 1
+fi
+
 grep -Fxq 'falkon' "$KS" || { echo 'Core profile must include the Falkon browser.' >&2; exit 1; }
 if grep -Fxq -- '-desktop-backgrounds-kde' "$KS"; then
   echo 'Core profile must retain Fedora KDE background dependency required by kde-settings-plasma.' >&2
