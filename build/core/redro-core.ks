@@ -26,6 +26,11 @@ speech-dispatcher
 espeak-ng
 plasma-desktop
 plasma-workspace
+kde-settings-plasma
+desktop-backgrounds-compat
+desktop-backgrounds-kde
+f45-backgrounds-base
+f45-backgrounds-kde
 plasma-workspace-x11
 kwin
 plasma-systemsettings
@@ -99,7 +104,6 @@ google-noto-sans-arabic-vf-fonts
 google-noto-naskh-arabic-vf-fonts
 google-noto-emoji-fonts
 -glibc-all-langpacks
--plasma-workspace-wallpapers
 -firefox
 -firefox-langpacks
 %end
