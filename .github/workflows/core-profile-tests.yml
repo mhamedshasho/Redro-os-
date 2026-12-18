@@ -34,10 +34,13 @@ jobs:
           set -euo pipefail
           bash -n build/core/tests/test-package-profile.sh
           bash -n build/core/build-iso.sh
+          bash -n build/core/tests/test-iso-size-policy.sh
           for script in build/core/desktop/*.sh; do
             bash -n "$script"
           done
       - name: Run package profile regression tests
-        run: bash build/core/tests/test-package-profile.sh build/core/redro-core.ks
+        run: |
+          bash build/core/tests/test-package-profile.sh build/core/redro-core.ks
+          bash build/core/tests/test-iso-size-policy.sh
       - name: Check patch whitespace
         run: git diff --check origin/work/core-iso-build...HEAD
