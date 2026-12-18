@@ -64,6 +64,7 @@ fi
 
 for required_background_package in \
   kde-settings-plasma \
+  system-backgrounds-kde \
   desktop-backgrounds-compat \
   desktop-backgrounds-kde \
   f45-backgrounds-base \
