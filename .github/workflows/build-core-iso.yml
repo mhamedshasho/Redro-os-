@@ -3,6 +3,13 @@ name: Build Redro OS Core ISO
 # ISO builds are manual-only. Finish the full source implementation and static
 # validation before dispatching one consolidated build.
 on:
+  push:
+    branches:
+      - fix/fedora45-kde-background-deps
+    paths:
+      - ".github/workflows/build-core-iso.yml"
+      - "build/core/**"
+      - "assets/images/**"
   workflow_dispatch:
 
 permissions:
