@@ -10,7 +10,7 @@ MAX_ISO_BYTES=1500000000
 PACKAGE_TEST="$PROFILE_DIR/tests/test-package-list.sh"
 
 mkdir -p "$RESULT_DIR" "$WORK_DIR"
-if [[ ! -x "$PACKAGE_TEST" ]]; then
+if [[ ! -f "$PACKAGE_TEST" ]]; then
   echo "Missing Core Light package-list regression test: $PACKAGE_TEST" >&2
   exit 2
 fi
