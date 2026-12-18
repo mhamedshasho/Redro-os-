@@ -27,12 +27,17 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Validate shell syntax
         run: |
           set -euo pipefail
           bash -n build/core/tests/test-package-profile.sh
-          bash -n build/core/desktop/*.sh
+          bash -n build/core/build-iso.sh
+          for script in build/core/desktop/*.sh; do
+            bash -n "$script"
+          done
       - name: Run package profile regression tests
         run: bash build/core/tests/test-package-profile.sh build/core/redro-core.ks
       - name: Check patch whitespace
-        run: git diff --check HEAD~1..HEAD
+        run: git diff --check origin/work/core-iso-build...HEAD
