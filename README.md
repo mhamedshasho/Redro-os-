@@ -23,13 +23,12 @@ Both editions are native Linux systems. Redro does not modify or redistribute Wi
 
 ## Current engineering status
 
-**Core ISO 49 is available as an experimental prerelease. It is not a stable or installation-approved release.**
+**The latest published Fedora Core candidate is ISO 57 (Experimental). It is not a stable or installation-approved release.**
 
 - Base: Fedora Linux 45, KDE Plasma, x86_64.
-- ISO size: 1,946,269,696 bytes (1.946270 decimal GB), below the strict 2,000,000,000-byte ceiling.
+- ISO size: 1,946,347,520 bytes (1.946348 decimal GB). This exceeds the current Core acceptance target of 1,700,000,000 bytes and is therefore not compliant with the target.
 - SHA-256: `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`.
-- Build: [GitHub Actions Build #49](https://github.com/mhamedshasho/Redro-os-/actions/runs/49771068717).
-- Release: [Redro OS Core ISO 49 (Experimental)](https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-49).
+- Release: [Redro OS Core ISO 57 (Experimental)](https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-57).
 - The release includes the ISO, a BitTorrent `.torrent` file, and SHA-256 checksum files.
 - Automated ISO structure, size, kernel/initramfs, BIOS/UEFI boot-entry, and UEFI loader checks passed.
 
@@ -39,11 +38,11 @@ Graphical boot reliability is not yet established. QEMU runs against the earlier
 
 Anaconda installation, permanent-user security, installed-system updates, physical hardware compatibility, and Core Light validation remain unverified. Do not install this experimental image on a disk containing important data. Use a disposable virtual machine and virtual disk only.
 
-A subsequent Core build is in progress with the Redro terminal ASCII logo and system-information display. Its result and size have not yet been verified.
+The published candidate remains oversized against the current Core target. The next ISO must meet the 1.70 GB limit without removing essential security, firmware, driver, accessibility, network, installer, SELinux, firewall, or boot support.
 
 ## ISO size requirement
 
-The release ceiling is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO at or above that value fails. Do not remove essential firmware, drivers, security, accessibility, network, installer, SELinux, firewall, or boot support merely to meet the limit. See [docs/ISO_SIZE_BUDGET.md](docs/ISO_SIZE_BUDGET.md).
+The Fedora Core ceiling is **strictly below 1,700,000,000 bytes** (decimal 1.70 GB). Core Light has a separate ceiling of **1,500,000,000 bytes** (decimal 1.50 GB). An ISO at or above its edition limit fails. Do not remove essential firmware, drivers, security, accessibility, network, installer, SELinux, firewall, or boot support merely to meet the limit. See [docs/ISO_SIZE_BUDGET.md](docs/ISO_SIZE_BUDGET.md).
 
 ## Updates
 
@@ -67,6 +66,7 @@ Review licenses and attribution for every application and asset before distribut
 - [Installation guide](docs/INSTALLATION.md)
 - [Security model](docs/SECURITY.md)
 - [ISO size budget](docs/ISO_SIZE_BUDGET.md)
+- [Measured ISO size analysis](docs/ISO_SIZE_ANALYSIS.md)
 - [Wallpaper and artwork policy](docs/WALLPAPER_POLICY.md)
 - [Changelog](CHANGELOG.md)
 

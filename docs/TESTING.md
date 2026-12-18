@@ -17,7 +17,7 @@ The build wrapper runs the relevant package-profile, ISO-validator, and inventor
 ## ISO structural checks
 
 The build must verify:
-- Exact file size below 2,000,000,000 bytes.
+- Exact file size below 1,700,000,000 bytes for Core.
 - SHA-256 checksum.
 - ISO filesystem and boot catalog.
 - Kernel and initramfs.

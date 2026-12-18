@@ -28,7 +28,7 @@ touch "$FULL_TREE/EFI/BOOT/grubx64.efi"
 FULL_ISO="$TMP/full.iso"
 make_iso "$FULL_TREE" "$FULL_ISO"
 
-REDRO_MAX_ISO_BYTES=2000000000 bash "$VALIDATOR" "$FULL_ISO" "$TMP/valid" > "$TMP/valid-output.txt"
+REDRO_MAX_ISO_BYTES=1700000000 bash "$VALIDATOR" "$FULL_ISO" "$TMP/valid" > "$TMP/valid-output.txt"
 grep -q 'checks: PASS' "$TMP/valid/ISO-VALIDATION.txt"
 grep -q 'vmlinuz-7.3.8-test' "$TMP/valid/iso-file-list.txt"
 grep -q 'initramfs-7.3.8-test.img' "$TMP/valid/iso-file-list.txt"
@@ -48,7 +48,7 @@ grep -q 'not strictly below' "$TMP/equal-limit/ISO-VALIDATION.txt"
 
 NONBOOT_ISO="$TMP/nonboot.iso"
 xorriso -as mkisofs -quiet -o "$NONBOOT_ISO" -R "$FULL_TREE"
-if REDRO_MAX_ISO_BYTES=2000000000 bash "$VALIDATOR" "$NONBOOT_ISO" "$TMP/nonboot" > "$TMP/nonboot-output.txt" 2>&1; then
+if REDRO_MAX_ISO_BYTES=1700000000 bash "$VALIDATOR" "$NONBOOT_ISO" "$TMP/nonboot" > "$TMP/nonboot-output.txt" 2>&1; then
   echo 'validator accepted an ISO without an El Torito boot catalog' >&2
   exit 1
 fi
@@ -61,7 +61,7 @@ touch "$INCOMPLETE_TREE/images/pxeboot/initrd.img"
 touch "$INCOMPLETE_TREE/EFI/BOOT/BOOTX64.EFI"
 INCOMPLETE_ISO="$TMP/incomplete.iso"
 make_iso "$INCOMPLETE_TREE" "$INCOMPLETE_ISO"
-if REDRO_MAX_ISO_BYTES=2000000000 bash "$VALIDATOR" "$INCOMPLETE_ISO" "$TMP/incomplete" > "$TMP/incomplete-output.txt" 2>&1; then
+if REDRO_MAX_ISO_BYTES=1700000000 bash "$VALIDATOR" "$INCOMPLETE_ISO" "$TMP/incomplete" > "$TMP/incomplete-output.txt" 2>&1; then
   echo 'validator accepted an ISO missing the EFI GRUB loader' >&2
   exit 1
 fi
