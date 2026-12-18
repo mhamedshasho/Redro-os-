@@ -1,0 +1,40 @@
+name: Redro Core Light Package Profile Tests
+
+on:
+  push:
+    branches:
+      - fix/core-light-trixie-packages
+  pull_request:
+    branches:
+      - core-light/debian-xfce
+    paths:
+      - "build/core-light/**"
+      - "docs/CORE_LIGHT_BUILD.md"
+      - ".github/workflows/core-light-profile-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redro-core-light-profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-profile:
+    name: Validate Debian Core Light package profile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate shell syntax
+        run: |
+          set -euo pipefail
+          bash -n build/core-light/build-iso.sh
+          bash -n build/core-light/tests/test-package-list.sh
+          bash -n build/core-light/config/hooks/normal/0200-redro-branding.hook.chroot
+      - name: Run Core Light package profile regression tests
+        run: bash build/core-light/tests/test-package-list.sh
+      - name: Check patch whitespace
+        run: git diff --check origin/core-light/debian-xfce...HEAD

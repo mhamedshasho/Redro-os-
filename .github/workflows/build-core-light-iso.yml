@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - core-light/debian-xfce
+      - fix/core-light-trixie-packages
     paths:
       - ".github/workflows/build-core-light-iso.yml"
       - "build/core-light/**"
+      - ".github/workflows/core-light-profile-tests.yml"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,17 @@ jobs:
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate Core Light package profile
+        run: |
+          set -Eeuo pipefail
+          bash -n build/core-light/build-iso.sh
+          bash -n build/core-light/tests/test-package-list.sh
+          bash -n build/core-light/config/hooks/normal/0200-redro-branding.hook.chroot
+          bash build/core-light/tests/test-package-list.sh
+          git diff --check
+
       - name: Prepare build environment
         run: |
           set -Eeuo pipefail

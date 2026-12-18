@@ -7,9 +7,15 @@ WORK_DIR="$SOURCE_DIR/.build/core-light"
 RESULT_ROOT="${1:-$SOURCE_DIR/output/core-light}"
 RESULT_DIR="$RESULT_ROOT/output"
 MAX_ISO_BYTES=1500000000
+PACKAGE_TEST="$PROFILE_DIR/tests/test-package-list.sh"
 
 mkdir -p "$RESULT_DIR" "$WORK_DIR"
 exec > >(tee "$RESULT_ROOT/build.log") 2>&1
+if [[ ! -f "$PACKAGE_TEST" ]]; then
+  echo "Missing Core Light package-list regression test: $PACKAGE_TEST" >&2
+  exit 2
+fi
+bash "$PACKAGE_TEST" "$PROFILE_DIR/config/package-lists/redro-core-light.list.chroot" "$PROFILE_DIR/config/archives/redro-security.list.chroot" "$PROFILE_DIR/build-iso.sh"
 cd "$WORK_DIR"
 rm -rf config
 cp -a "$PROFILE_DIR/config" .
@@ -23,6 +29,7 @@ lb config \
   --compression xz \
   --security false \
   --linux-packages none \
+  --initsystem systemd \
   --debian-installer live \
   --debian-installer-gui false \
   --apt-recommends false \
