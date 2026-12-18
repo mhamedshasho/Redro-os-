@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Control Center
+GenericName=System Settings
+Comment=Configure the Redro OS desktop, devices, network and appearance
+Exec=/usr/local/bin/redro-control-center
+TryExec=/usr/local/bin/redro-control-center
+Icon=redro-logo
+Terminal=false
+Categories=Settings;System;
+StartupNotify=true

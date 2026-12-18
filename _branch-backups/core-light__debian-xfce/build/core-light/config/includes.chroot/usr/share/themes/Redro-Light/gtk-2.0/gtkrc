@@ -1,0 +1,3 @@
+gtk-color-scheme = "fg_color:#202124\nbg_color:#f2f2f2\nbase_color:#ffffff\ntext_color:#202124\nselected_bg_color:#b51f2b\nselected_fg_color:#ffffff\ntooltip_bg_color:#202124\ntooltip_fg_color:#ffffff"
+gtk-font-name = "Sans 9"
+gtk-theme-name = "Redro-Light"

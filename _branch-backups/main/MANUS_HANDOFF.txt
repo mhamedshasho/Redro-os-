@@ -1,0 +1,121 @@
+REDRO OS — MANUS PROJECT HANDOFF
+Updated: 2026-12-15
+Repository: https://github.com/mhamedshasho/Redro-os-
+Default branch: main
+
+MISSION
+Finish Redro OS, beginning with a working, tested Redro OS Core ISO. The owner is handing active engineering to Manus and authorizes autonomous repository development. Read AGENTS.md and OWNER_AUTHORIZATION.txt first.
+
+PRODUCT
+Redro OS is a beginner-friendly Linux desktop distribution project, not a new kernel or independent Linux distribution ecosystem.
+1. Redro OS Core: Fedora Linux 45 + KDE Plasma. Immediate release priority.
+2. Redro OS Core Light: Debian GNU/Linux + XFCE. Separate lightweight edition; never mix Fedora and Debian packages or repositories.
+
+Redro customizes package selection, branding, defaults, live-session behavior, installer integration, and future Redro utilities. Preserve upstream package management and update mechanisms. Brand: charcoal/black with Redro red accents. Provide Arabic-friendly UX and RTL readiness where practical. Approved artwork is under assets/images.
+
+BRANCH MAP
+The default branch main is a high-level product/docs branch and does NOT contain the complete latest Core build implementation.
+- main: default branch; canonical agent instructions and handoff files.
+- work/core-iso-build: active Core engineering branch. It now contains agent handoff files and docs-only updates. Fetch its latest SHA before work; latest docs commit at handoff: cd7988033a9cd5a0213cd492b028ad53d07ed0f7.
+- core/fedora-kde: older Fedora edition snapshot.
+- core-light/debian-xfce: Debian XFCE branch; inspect actual contents before assuming a complete build pipeline exists.
+- develop: earlier snapshot.
+- fix/core-lmc-diagnostics: PR #5 output-path/diagnostics; latest head 35ee30cf6f4f933b1fc619fc781951d0b7f343ee.
+- fix/core-iso-under-2gb: PR #2 strict 2 GB policy; head 519b1100334ff2b2a0077dc3dc3649841227d928.
+- docs/ai-developer-onboarding: PR #3 docs-only branch; head 05cda7588b77fb750d9addfeacbc087adacec93f.
+
+OPEN WORK
+PR #5: https://github.com/mhamedshasho/Redro-os-/pull/5
+Adds Lorax --iso-only, explicit livemedia-creator log, build context, and failure diagnostics. Open/draft/unmerged at handoff. Its script still has an old 1.70 GB threshold and UEFI check is non-mandatory. Keep its output-path fix and diagnostics.
+
+PR #2: https://github.com/mhamedshasho/Redro-os-/pull/2
+Implements MAX_BYTES=2000000000, fails when bytes >= limit, and makes UEFI file validation mandatory. Open/draft/unmerged. It uses old ISO output discovery. Reconcile with PR #5 rather than choosing one and losing the other.
+
+PR #3: https://github.com/mhamedshasho/Redro-os-/pull/3
+Documentation/agent guidance only. Open/draft/unmerged at handoff. Inspect and consolidate if useful.
+
+Issue #4: https://github.com/mhamedshasho/Redro-os-/issues/4
+Original missing ISO output investigation.
+
+BUILD #31 — IMPORTANT NEW EVIDENCE
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924
+Run ID: 49550321924
+Job ID: 152562518307
+Commit used: ea70f63cce90abe2a07034662c8a01044995eaf0
+Conclusion: failure.
+Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581
+
+The artifact was downloaded and inspected. The exact exit-code-5 cause is now known:
+- The ISO was successfully generated as a top-level boot.iso using --iso-only.
+- The script then ran xorriso with GNU find's -print action: xorriso -indev boot.iso -find / -name vmlinuz -print.
+- xorriso 1.5.8.pl02 returned: "xorriso : FAILURE : -find[ix]: unknown option '-print'".
+- Therefore BUILD_EXIT_CODE=5 came from an invalid xorriso validation command, not Lorax image generation.
+- Replace this with a valid, tested xorriso inspection method. Keep the validation meaningful; do not simply remove it or make it pass unconditionally.
+- Lorax logs confirm kernel and initramfs were generated at boot/vmlinuz-7.3.8-300.fc45.x86_64 and boot/initramfs-7.3.8-300.fc45.x86_64.img. The x86.tmpl log also shows creation of EFI/BOOT/BOOTX64.EFI.
+- The ISO measured 4,285,315,072 bytes (4.285 GB decimal), SHA-256 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367.
+- program.log reports 2,272 installed packages. The live runtime SquashFS was 3,896,214.24 KB (3,804.90 MB), 45.98% of an 8,472,856.79 KB uncompressed filesystem. The temporary disk image was around 9.1 GB before squashfs compression.
+- DNF logs show a very broad package set, including many proj-data language/region datasets, LibreOffice data, multiple font families, and other packages. Generate a complete package manifest and size breakdown before removing anything.
+- Build #31 did not publish an ISO artifact because the build failed. It was not VM-tested.
+
+Build #32:
+Run: https://github.com/mhamedshasho/Redro-os-/actions/runs/49618065261
+Run ID: 49618065261
+It was triggered by the documentation update to build/core/README.md because the workflow watches all build/core/** paths. It runs on work/core-iso-build's base script, not PR #5's --iso-only branch. At handoff it was still in progress. Check its final result, but do not treat it as validation of PR #5 or the merged fix. Narrow future workflow path filters so README/docs-only changes do not trigger expensive ISO builds.
+
+OLDER BUILDS
+Build #29 run 49495516774: xorriso could not find the expected EFI/BOOT source path in the temporary tree.
+Build #30 run 49527365103, commit b65be7621aaf6b9f4c7615cdb50b91a950a3c727: Lorax completed but the wrapper searched only the result directory top level while the ISO was nested under images/boot.iso. PR #5's --iso-only corrects this output mismatch.
+
+CURRENT SIZE REQUIREMENT
+Strictly less than 2,000,000,000 bytes (decimal 2 GB). Exactly 2,000,000,000 bytes fails. Older 1.70 GB wording is obsolete. PR #2 contains the strict 2 GB logic but must be integrated with PR #5. Do not remove essential firmware, drivers, kernel, network/Wi-Fi, audio, accessibility, installer, security, SELinux, firewall, or boot support merely to meet the ceiling.
+
+LIVE/INSTALLER RISKS
+The experimental Kickstart creates live user redro, enables SDDM autologin, removes the live user's password, and grants passwordless sudo. This is intended only for a disposable live session. Prove these settings do not leak into the installed system.
+The Kickstart contains zerombr, clearpart --all --initlabel, and explicit partition directives for the livemedia-creator build target. Do not assume the generated Anaconda installer is safe. Test only against a disposable VM disk; never target the owner's physical disk or important data.
+
+RELEASE STATUS
+No verified release ISO exists. Build #31 generated an ISO but failed post-build validation and missed the size ceiling. No successful UEFI/BIOS VM boot, Anaconda installation, permanent-user/security, update, or hardware test has been completed.
+
+NEXT PRIORITIES
+1. Inspect Build #32 final status.
+2. Fix xorriso validation using supported syntax and add a focused regression check.
+3. Reconcile PR #5 output/diagnostics with PR #2 strict 2 GB and mandatory UEFI validation.
+4. Inspect the 2,272-package install and the 3.8 GB SquashFS; replace broad package-group expansion with a carefully reviewed minimal KDE profile.
+5. Rebuild repeatedly until the ISO is below 2 GB and all automated checks pass.
+6. Boot and install only in disposable VMs, then complete RELEASE_GATES.txt.
+
+
+## Current continuation status — 2026-12-16
+
+The active Core engineering branch is `work/core-iso-build`. Its detailed, current handoff is maintained at https://github.com/mhamedshasho/Redro-os-/blob/work/core-iso-build/MANUS_HANDOFF.txt. This section supersedes the older Build #31-only status above.
+
+Core ISO 49 completed successfully in Build #49 (run ID `49771068717`, source commit `8fe5825d6e11dba072230e3936d68e4169defc9c`). Exact ISO size: `1,946,269,696` bytes. SHA-256: `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`. Structural ISO, strict size, kernel/initramfs, BIOS/UEFI boot-entry, and UEFI loader checks passed. The target package inventory contains 1,084 RPMs. This is an experimental candidate only; build-script checks do not prove graphical boot or installation.
+
+The automatic prerelease workflow completed successfully (run ID `49773309479`) and published https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-49 with `boot.iso`, `boot.iso.torrent`, `SHA256SUMS`, and `TORRENT-SHA256SUMS`. Torrent creation and release upload both passed.
+
+QEMU boot reliability remains unresolved. Run #14 attempt 2 against ISO 48 reached the text login prompt in both BIOS and UEFI, despite SDDM being active/enabled and the Wayland Plasma session/package being present. Its expanded evidence shows KDE splash/startup-sound failures and, in BIOS, KWin output-configuration `EAccess` errors; these are clues, not a confirmed root cause. The expanded diagnostic harness and regression tests are now on the Core branch. Attempt 3 passed the unit-test step and is rerunning against ISO 48; inspect its result/artifact before any package or SDDM configuration change.
+
+Build #54 (run ID `49772367209`, source commit `121822a8b330d44707ae5e96c4634cf32e702321`) is building the Redro terminal ASCII logo and system-information script. Build #57 (run ID `49773868722`) is queued with additional `pciutils` and `xrandr` packages so GPU and display fields can be populated rather than reported as unknown. Both builds must pass the exact size ceiling and validation before release; successful builds automatically generate a prerelease ISO and torrent.
+
+Next actions:
+1. Inspect QEMU Run #14 attempt 3 diagnostics for SDDM/Wayland process, config, package, and failed-unit evidence.
+2. Inspect Build #54 and #57, preserving the strict `<2,000,000,000` byte limit and package requirements.
+3. Update the QEMU workflow's source identity and run BIOS/UEFI boot tests against the newest successful ISO, not only ISO 48.
+4. Fix graphical session startup and verify Redro wallpaper/theme in the guest.
+5. Test Anaconda only on a disposable VM disk; verify permanent-user password/sudo, SELinux, firewall, reboot, and updates. Do not mark a stable release until all mandatory release gates have evidence.
+
+
+## Torrent release pipeline repair — 2026-12-16
+
+The earlier release workflow generated torrents with UDP trackers only. A mobile client displaying zero downloaded bytes and unknown availability is consistent with tracker discovery failure; this was not enough evidence to prove the exact cause on the user's device.
+
+Updated the default-branch release workflow to:
+- Add HTTPS and HTTP tracker endpoints alongside the existing UDP trackers.
+- Embed a GitHub Release HTTP web seed pointing to the exact ISO asset published by that release.
+- Decode and validate the generated bencoded metainfo before publishing: payload name, exact ISO length, piece-hash count, HTTP(S) and UDP tracker presence, and exact web-seed URL.
+- Verify that both the published ISO web-seed URL and torrent asset URL are reachable after release upload.
+- Explain the web-seed fallback in the release notes.
+
+Commits: `af047e7735239a719216bf98c2d82007a69d12a6` (metadata generation and validation), `9624bdcee84724df376445f4b60efddbac2592d2` (published endpoint checks).
+
+The next successful Core build on `work/core-iso-build` should trigger the release workflow using this default-branch pipeline. Existing release `redro-core-iso-49` is unchanged; its torrent was generated before this fix. The new torrent behavior is not yet runtime-verified until a future release job completes and a client successfully downloads via the web seed or peers.

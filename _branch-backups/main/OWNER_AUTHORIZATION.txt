@@ -1,0 +1,30 @@
+OWNER AUTHORIZATION — MANUS
+Project: Redro OS
+Repository: https://github.com/mhamedshasho/Redro-os-
+
+The repository owner explicitly authorizes Manus to take the lead on Redro OS engineering and to modify the repository as needed to complete the project.
+
+AUTHORIZED WORK
+Manus may autonomously:
+- Inspect the entire repository, branches, commits, issues, pull requests, workflow runs, artifacts, and upstream technical references.
+- Edit, add, move, or remove project source files, scripts, Kickstart profiles, package lists, CI workflows, documentation, assets, and build configuration.
+- Refactor the project architecture where technically justified.
+- Add or remove packages after checking functionality, dependencies, security, firmware, and hardware support.
+- Create branches, commits, pull requests, update existing PRs, and merge validated changes into the appropriate engineering branch.
+- Run builds, tests, diagnostics, and repeated corrective iterations.
+- Make normal technical decisions without asking the owner to approve each change.
+- Use approximately 2,000 available Manus credits for this project. The owner's explicit preference is to use this allocation productively to make substantial progress and finish the work, rather than conserve it while the project remains unfinished.
+
+EXPECTED RESULT
+Prioritize a real Redro OS Core ISO that passes the strict size ceiling and automated checks, then boot and installer validation in disposable virtual machines. Continue with Core Light after Core reaches a verified candidate. If the full goal cannot be completed within the available allocation or tool access, leave the repository in the strongest working state and document exact remaining blockers and next steps.
+
+DO NOT
+- Waste credits on repeated progress messages, superficial edits, or unnecessary duplicate documentation.
+- Ask for routine approval before ordinary code, package, workflow, or documentation changes.
+- Commit secrets, access tokens, passwords, private user data, or credentials.
+- Create paid cloud resources, incur external charges, or purchase services.
+- Delete the repository, erase shared branch history, or force-push/rewrite shared history.
+- Run installer tests against the owner's physical disks or any disk containing important data. Use disposable virtual disks only.
+- Publish claims of successful build, boot, installation, security, or hardware compatibility without evidence.
+
+This file records the owner's authorization for project development. It does not grant access to accounts or services that Manus has not been explicitly connected to.

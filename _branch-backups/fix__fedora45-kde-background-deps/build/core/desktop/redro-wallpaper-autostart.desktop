@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Default Wallpaper
+Comment=Apply the default Redro desktop wallpaper once
+Exec=/usr/local/bin/redro-apply-default-wallpaper
+OnlyShowIn=KDE;
+X-KDE-autostart-phase=2

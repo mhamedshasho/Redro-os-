@@ -1,0 +1,247 @@
+name: Redro Core QEMU live boot smoke test
+
+on:
+  push:
+    branches:
+      - main
+      - work/core-iso-build
+    paths:
+      - 'build/core/qemu-live-boot-smoke.py'
+      - 'build/core/tests/test_qemu_live_boot_smoke.py'
+      - '.github/workflows/test-core-iso-qemu.yml'
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: GitHub Actions run ID for the Core ISO build
+        required: true
+        default: "49771068717"
+        type: string
+      source_commit:
+        description: Exact Core source commit used by that build
+        required: true
+        default: "8fe5825d6e11dba072230e3936d68e4169defc9c"
+        type: string
+      source_artifact_name:
+        description: Verified ISO artifact name from that build
+        required: true
+        default: redro-os-core-iso-49
+        type: string
+      expected_iso_size:
+        description: Exact ISO size in bytes
+        required: true
+        default: "1946269696"
+        type: string
+      expected_iso_sha256:
+        description: Exact ISO SHA-256
+        required: true
+        default: 26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: redro-core-qemu
+  cancel-in-progress: false
+
+jobs:
+  qemu-live-boot:
+    name: Boot checksum-verified Core ISO (BIOS and UEFI)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SOURCE_RUN_ID: ${{ inputs.source_run_id || '49771068717' }}
+      SOURCE_COMMIT: ${{ inputs.source_commit || '8fe5825d6e11dba072230e3936d68e4169defc9c' }}
+      SOURCE_BRANCH: "work/core-iso-build"
+      SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name || 'redro-os-core-iso-49' }}
+      EXPECTED_ISO_SIZE: ${{ inputs.expected_iso_size || '1946269696' }}
+      EXPECTED_ISO_SHA256: ${{ inputs.expected_iso_sha256 || '26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9' }}
+    steps:
+      - name: Checkout Core test script
+        uses: actions/checkout@v4
+        with:
+          ref: work/core-iso-build
+          path: core-source
+
+      - name: Verify source run and artifact identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")"
+          actual_sha="$(jq -r '.head_sha' <<<"$run_json")"
+          actual_branch="$(jq -r '.head_branch' <<<"$run_json")"
+          actual_conclusion="$(jq -r '.conclusion' <<<"$run_json")"
+          actual_status="$(jq -r '.status' <<<"$run_json")"
+          [[ "$actual_sha" == "$SOURCE_COMMIT" ]]
+          [[ "$actual_branch" == "$SOURCE_BRANCH" ]]
+          [[ "$actual_conclusion" == "success" && "$actual_status" == "completed" ]]
+
+          artifact_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}/artifacts")"
+          artifact_id="$(jq -r --arg name "$SOURCE_ARTIFACT_NAME" '.artifacts[] | select(.name == $name and .expired == false) | .id' <<<"$artifact_json" | head -n 1)"
+          [[ -n "$artifact_id" ]]
+          echo "Verified run ${SOURCE_RUN_ID} at ${SOURCE_COMMIT} and artifact ${SOURCE_ARTIFACT_NAME} (ID ${artifact_id})."
+
+      - name: Install QEMU, OVMF, and OCR tools
+        run: |
+          set -Eeuo pipefail
+          df -h
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends qemu-system-x86 qemu-system-gui ovmf tesseract-ocr xorriso python3-pil
+          qemu-system-x86_64 --version
+          code="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE_4M.fd' -print -quit)"
+          vars="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS_4M.fd' -print -quit)"
+          test -n "$code" && test -f "$code"
+          test -n "$vars" && test -f "$vars"
+          echo "OVMF_CODE=$code" >> "$GITHUB_ENV"
+          echo "OVMF_VARS=$vars" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/redro-qemu-results"
+
+      - name: Test desktop and GRUB OCR markers
+        run: python3 core-source/build/core/tests/test_qemu_live_boot_smoke.py
+
+      - name: Download verified source ISO artifact
+        uses: actions/download-artifact@v4
+        with:
+          repository: ${{ github.repository }}
+          run-id: ${{ env.SOURCE_RUN_ID }}
+          name: ${{ env.SOURCE_ARTIFACT_NAME }}
+          path: ${{ runner.temp }}/source-iso
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Check ISO size and SHA-256
+        run: |
+          set -Eeuo pipefail
+          mkdir -p "$RUNNER_TEMP/redro-qemu-results"
+          preflight="$RUNNER_TEMP/redro-qemu-results/artifact-preflight.txt"
+          {
+            echo "Downloaded artifact file layout:"
+            find "$RUNNER_TEMP/source-iso" -type f -printf '%P (%s bytes)\n' | sort
+          } | tee "$preflight"
+          mapfile -t isos < <(find "$RUNNER_TEMP/source-iso" -type f -name '*.iso' -print)
+          if [[ "${#isos[@]}" -ne 1 ]]; then
+            echo "Expected exactly one ISO in the downloaded artifact; found ${#isos[@]}." | tee -a "$preflight" >&2
+            exit 1
+          fi
+          iso="${isos[0]}"
+          size="$(stat -c '%s' "$iso")"
+          actual_sha256="$(sha256sum "$iso" | awk '{print $1}')"
+          {
+            echo "ISO path: $iso"
+            echo "Actual size: $size bytes"
+            echo "Actual SHA-256: $actual_sha256"
+            echo "Expected size: $EXPECTED_ISO_SIZE bytes"
+            echo "Expected SHA-256: $EXPECTED_ISO_SHA256"
+          } | tee -a "$preflight"
+          if [[ "$size" != "$EXPECTED_ISO_SIZE" ]]; then
+            echo "ISO size mismatch." | tee -a "$preflight" >&2
+            exit 1
+          fi
+          if [[ "$actual_sha256" != "$EXPECTED_ISO_SHA256" ]]; then
+            echo "ISO SHA-256 mismatch." | tee -a "$preflight" >&2
+            exit 1
+          fi
+          echo "ISO_PATH=$iso" >> "$GITHUB_ENV"
+          echo "ISO validated: ${size} bytes, SHA-256 ${EXPECTED_ISO_SHA256}."
+          df -h
+
+      - name: Extract and record BIOS/UEFI GRUB configuration
+        run: |
+          set -Eeuo pipefail
+          config_dir="$RUNNER_TEMP/redro-qemu-results/grub-config"
+          mkdir -p "$config_dir"
+          xorriso -osirrox on -indev "$ISO_PATH" \
+            -extract /EFI/BOOT/grub.cfg "$config_dir/efi-grub.cfg" \
+            -extract /boot/grub2/grub.cfg "$config_dir/boot-grub.cfg"
+          for config in "$config_dir"/*.cfg; do
+            echo "=== $config ==="
+            cat "$config"
+          done
+
+      - name: Boot and collect live-session diagnostics with legacy BIOS (no guest hard disk or network)
+        id: bios_boot
+        continue-on-error: true
+        run: |
+          set -Eeuo pipefail
+          python3 core-source/build/core/qemu-live-boot-smoke.py \
+            --iso "$ISO_PATH" \
+            --firmware bios \
+            --output-dir "$RUNNER_TEMP/redro-qemu-results/bios" \
+            --expected-size "$EXPECTED_ISO_SIZE" \
+            --expected-sha256 "$EXPECTED_ISO_SHA256" \
+            --timeout-seconds 600
+
+      - name: Boot and collect live-session diagnostics with UEFI (disposable OVMF variables; no guest hard disk or network)
+        id: uefi_boot
+        continue-on-error: true
+        run: |
+          set -Eeuo pipefail
+          python3 core-source/build/core/qemu-live-boot-smoke.py \
+            --iso "$ISO_PATH" \
+            --firmware uefi \
+            --ovmf-code "$OVMF_CODE" \
+            --ovmf-vars "$OVMF_VARS" \
+            --output-dir "$RUNNER_TEMP/redro-qemu-results/uefi" \
+            --expected-size "$EXPECTED_ISO_SIZE" \
+            --expected-sha256 "$EXPECTED_ISO_SHA256" \
+            --timeout-seconds 600
+
+      - name: Convert VGA captures to uploadable PNG files
+        if: always()
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+
+          root = Path("${{ runner.temp }}/redro-qemu-results")
+          for source in root.rglob("*.ppm"):
+              if source.stat().st_size == 0:
+                  print(f"Dropping empty capture: {source}")
+                  source.unlink()
+                  continue
+              try:
+                  with Image.open(source) as image:
+                      target = source.with_suffix(".png")
+                      image.save(target, format="PNG")
+                  source.unlink()
+                  print(f"Converted {source.name} to {target}")
+              except Exception as exc:
+                  print(f"Could not convert {source}: {exc}")
+                  source.unlink()
+
+          def rewrite_paths(value):
+              if isinstance(value, dict):
+                  return {key: rewrite_paths(item) for key, item in value.items()}
+              if isinstance(value, list):
+                  return [rewrite_paths(item) for item in value]
+              if isinstance(value, str) and value.endswith(".ppm"):
+                  png = Path(value).with_suffix(".png")
+                  return str(png) if png.is_file() else None
+              return value
+
+          for report in root.rglob("result.json"):
+              data = json.loads(report.read_text(encoding="utf-8"))
+              report.write_text(json.dumps(rewrite_paths(data), indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Upload screenshots and QEMU logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-core-qemu-${{ github.run_id }}
+          path: ${{ runner.temp }}/redro-qemu-results/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Require desktop boot in both firmware modes
+        if: always()
+        env:
+          BIOS_OUTCOME: ${{ steps.bios_boot.outcome }}
+          UEFI_OUTCOME: ${{ steps.uefi_boot.outcome }}
+        run: |
+          set -Eeuo pipefail
+          printf 'BIOS desktop gate: %s\nUEFI desktop gate: %s\n' "$BIOS_OUTCOME" "$UEFI_OUTCOME"
+          [[ "$BIOS_OUTCOME" == "success" && "$UEFI_OUTCOME" == "success" ]]

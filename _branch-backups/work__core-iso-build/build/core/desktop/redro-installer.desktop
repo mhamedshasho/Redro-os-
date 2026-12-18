@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Install Redro OS
+GenericName=Operating System Installer
+Comment=Install Redro OS Core on this computer
+Exec=/usr/local/bin/redro-installer
+TryExec=/usr/local/bin/redro-installer
+Icon=redro-logo
+Terminal=false
+Categories=System;
+StartupNotify=true

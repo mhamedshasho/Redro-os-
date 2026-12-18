@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Redro-Classic
+Comment=Redro Core Light charcoal and red theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=Redro-Classic
+MetacityTheme=Default
+IconTheme=Redro-Icons
+CursorTheme=Adwaita

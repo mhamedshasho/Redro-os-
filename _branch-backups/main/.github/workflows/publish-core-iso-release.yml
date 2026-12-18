@@ -1,0 +1,273 @@
+name: Publish Redro Core ISO prerelease
+
+on:
+  workflow_run:
+    workflows:
+      - Build Redro OS Core ISO
+    types: [completed]
+    branches: [work/core-iso-build]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful Core ISO build run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: redro-core-iso-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'work/core-iso-build')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Verify source build and download artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id || inputs.source_run_id }}
+        run: |
+          set -Eeuo pipefail
+          test -n "$SOURCE_RUN_ID"
+          run_json="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}")"
+          SOURCE_BRANCH="$(jq -r '.head_branch' <<<"$run_json")"
+          test "$SOURCE_BRANCH" = "work/core-iso-build"
+          test "$(jq -r '.status' <<<"$run_json")" = "completed"
+          test "$(jq -r '.conclusion' <<<"$run_json")" = "success"
+          SOURCE_COMMIT="$(jq -r '.head_sha' <<<"$run_json")"
+          SOURCE_RUN_NUMBER="$(jq -r '.run_number' <<<"$run_json")"
+          ARTIFACT_NAME="redro-os-core-iso-${SOURCE_RUN_NUMBER}"
+          RELEASE_TAG="redro-core-iso-${SOURCE_RUN_NUMBER}"
+          artifacts="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}/artifacts")"
+          jq -e --arg name "$ARTIFACT_NAME" '.artifacts[] | select(.name == $name and .expired == false)' <<<"$artifacts" >/dev/null
+          mkdir -p "$RUNNER_TEMP/redro-iso"
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/redro-iso"
+          mapfile -t isos < <(find "$RUNNER_TEMP/redro-iso" -type f -name '*.iso')
+          test "${#isos[@]}" -eq 1
+          ISO_PATH="${isos[0]}"
+          test -s "$ISO_PATH"
+          sha256sum "$ISO_PATH" | tee "$RUNNER_TEMP/SHA256SUMS"
+          {
+            echo "SOURCE_RUN_ID=$SOURCE_RUN_ID"
+            echo "SOURCE_COMMIT=$SOURCE_COMMIT"
+            echo "SOURCE_RUN_NUMBER=$SOURCE_RUN_NUMBER"
+            echo "RELEASE_TAG=$RELEASE_TAG"
+            echo "ISO_PATH=$ISO_PATH"
+          } >> "$GITHUB_ENV"
+
+      - name: Create and validate BitTorrent metadata
+        run: |
+          set -Eeuo pipefail
+          sudo apt-get update
+          sudo apt-get install -y mktorrent
+          TORRENT_PATH="${ISO_PATH}.torrent"
+          ISO_NAME="$(basename "$ISO_PATH")"
+          WEB_SEED_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${ISO_NAME}"
+          mktorrent -l 22 \
+            -a "https://tracker.gbitt.info/announce" \
+            -a "http://tracker.openbittorrent.com:80/announce" \
+            -a "http://tracker.opentrackr.org:1337/announce" \
+            -a "udp://tracker.opentrackr.org:1337/announce" \
+            -a "udp://open.stealth.si:80/announce" \
+            -a "udp://tracker.torrent.eu.org:451/announce" \
+            -a "udp://exodus.desync.com:6969/announce" \
+            -w "$WEB_SEED_URL" \
+            -o "$TORRENT_PATH" "$ISO_PATH"
+          test -s "$TORRENT_PATH"
+          python3 - "$TORRENT_PATH" "$ISO_PATH" "$WEB_SEED_URL" <<'PY'
+          import math
+          import sys
+          from pathlib import Path
+
+          torrent_path, iso_path, expected_web_seed = sys.argv[1:]
+          data = Path(torrent_path).read_bytes()
+          position = 0
+
+          def decode():
+              global position
+              token = data[position:position + 1]
+              if token == b"i":
+                  position += 1
+                  end = data.index(b"e", position)
+                  value = int(data[position:end])
+                  position = end + 1
+                  return value
+              if token == b"l":
+                  position += 1
+                  result = []
+                  while data[position:position + 1] != b"e":
+                      result.append(decode())
+                  position += 1
+                  return result
+              if token == b"d":
+                  position += 1
+                  result = {}
+                  while data[position:position + 1] != b"e":
+                      key = decode()
+                      result[key] = decode()
+                  position += 1
+                  return result
+              colon = data.index(b":", position)
+              length = int(data[position:colon])
+              position = colon + 1
+              value = data[position:position + length]
+              position += length
+              return value
+
+          metainfo = decode()
+          if position != len(data):
+              raise SystemExit("Torrent contains trailing or malformed data.")
+          info = metainfo.get(b"info", {})
+          expected_size = Path(iso_path).stat().st_size
+          piece_length = info.get(b"piece length", 0)
+          pieces = info.get(b"pieces", b"")
+          if info.get(b"length") != expected_size:
+              raise SystemExit("Torrent payload size does not match the ISO.")
+          if info.get(b"name") != Path(iso_path).name.encode():
+              raise SystemExit("Torrent payload filename does not match the ISO.")
+          if piece_length <= 0 or len(pieces) != math.ceil(expected_size / piece_length) * 20:
+              raise SystemExit("Torrent piece hash count is invalid.")
+          trackers = []
+          announce = metainfo.get(b"announce", b"")
+          if announce:
+              trackers.append(announce)
+          for tier in metainfo.get(b"announce-list", []):
+              trackers.extend(tier if isinstance(tier, list) else [tier])
+          tracker_text = [item.decode("utf-8", "replace") for item in trackers]
+          if not any(item.startswith(("http://", "https://")) for item in tracker_text):
+              raise SystemExit("Torrent has no HTTP(S) tracker.")
+          if not any(item.startswith("udp://") for item in tracker_text):
+              raise SystemExit("Torrent has no UDP tracker.")
+          web_seeds = metainfo.get(b"url-list", [])
+          if isinstance(web_seeds, bytes):
+              web_seeds = [web_seeds]
+          web_seed_text = [item.decode("utf-8", "replace") for item in web_seeds]
+          if expected_web_seed not in web_seed_text:
+              raise SystemExit("Torrent is missing the GitHub Release HTTP web seed.")
+          print(f"Torrent verified: {expected_size} bytes, {len(pieces) // 20} pieces, {len(tracker_text)} tracker entries, HTTP web seed configured.")
+          PY
+          sha256sum "$TORRENT_PATH" | tee "$RUNNER_TEMP/TORRENT-SHA256SUMS"
+          echo "TORRENT_PATH=$TORRENT_PATH" >> "$GITHUB_ENV"
+          echo "WEB_SEED_URL=$WEB_SEED_URL" >> "$GITHUB_ENV"
+
+      - name: Publish ISO and torrent to GitHub prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          ISO_SHA256="$(sha256sum "$ISO_PATH" | cut -d " " -f1)"
+          TORRENT_SHA256="$(sha256sum "$TORRENT_PATH" | cut -d " " -f1)"
+          cat > "$RUNNER_TEMP/release-notes.md" <<EOF
+          ## Redro OS Core — Experimental ISO ${SOURCE_RUN_NUMBER}
+
+          **Status: Experimental prerelease. Not a stable release.**
+
+          - Source commit: ${SOURCE_COMMIT}
+          - Build run: https://github.com/${GITHUB_REPOSITORY}/actions/runs/${SOURCE_RUN_ID}
+          - ISO SHA-256: ${ISO_SHA256}
+          - Torrent SHA-256: ${TORRENT_SHA256}
+
+          Download the ISO directly or use the accompanying .torrent file with a BitTorrent client. The torrent includes multiple UDP and HTTP(S) trackers plus an HTTP web-seed fallback to the same GitHub Release ISO. Keep the ISO and .torrent in the same download folder when opening the torrent so the client can verify existing data.
+
+          This image is experimental. Boot, installation, hardware compatibility, security, and update behavior may not be fully validated. Test in a disposable virtual machine and do not install over a disk containing important data.
+          EOF
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            RELEASE_ID="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.id')"
+            gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets" --jq '.[] | select(.name == "ISO_PATH.torrent") | .id' | while read -r asset_id; do
+              test -n "$asset_id"
+              gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}"
+            done
+            gh release upload "$RELEASE_TAG" "$ISO_PATH" "$TORRENT_PATH" "$RUNNER_TEMP/SHA256SUMS" "$RUNNER_TEMP/TORRENT-SHA256SUMS" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$RELEASE_TAG" "$ISO_PATH" "$TORRENT_PATH" "$RUNNER_TEMP/SHA256SUMS" "$RUNNER_TEMP/TORRENT-SHA256SUMS" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "Redro OS Core ISO ${SOURCE_RUN_NUMBER} (Experimental)" --prerelease --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
+
+      - name: Remove malformed legacy torrent asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          RELEASE_ID="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${RELEASE_TAG}" --jq '.id')"
+          gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets" --jq '.[] | select(.name == "ISO_PATH.torrent") | .id' | while read -r asset_id; do
+            test -n "$asset_id"
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}"
+          done
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url,isPrerelease,assets
+
+      - name: Verify published ISO and torrent web endpoints
+        run: |
+          set -Eeuo pipefail
+          curl --fail --silent --show-error --location --head "$WEB_SEED_URL" >/dev/null
+          TORRENT_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/$(basename "$TORRENT_PATH")"
+          curl --fail --silent --show-error --location --head "$TORRENT_URL" >/dev/null
+          curl --fail --silent --show-error --location "$TORRENT_URL" --output "$RUNNER_TEMP/published.torrent"
+          python3 - "$RUNNER_TEMP/published.torrent" "$ISO_PATH" "$WEB_SEED_URL" <<'PY'
+          import math
+          import sys
+          from pathlib import Path
+
+          torrent_path, iso_path, expected_web_seed = sys.argv[1:]
+          data = Path(torrent_path).read_bytes()
+          position = 0
+
+          def decode():
+              global position
+              token = data[position:position + 1]
+              if token == b"i":
+                  position += 1
+                  end = data.index(b"e", position)
+                  value = int(data[position:end])
+                  position = end + 1
+                  return value
+              if token == b"l":
+                  position += 1
+                  result = []
+                  while data[position:position + 1] != b"e":
+                      result.append(decode())
+                  position += 1
+                  return result
+              if token == b"d":
+                  position += 1
+                  result = {}
+                  while data[position:position + 1] != b"e":
+                      key = decode()
+                      result[key] = decode()
+                  position += 1
+                  return result
+              colon = data.index(b":", position)
+              length = int(data[position:colon])
+              position = colon + 1
+              value = data[position:position + length]
+              position += length
+              return value
+
+          metainfo = decode()
+          info = metainfo.get(b"info", {})
+          expected_size = Path(iso_path).stat().st_size
+          if info.get(b"name") != Path(iso_path).name.encode():
+              raise SystemExit("Published torrent has the wrong ISO filename.")
+          if info.get(b"length") != expected_size:
+              raise SystemExit("Published torrent ISO size does not match.")
+          piece_length = info.get(b"piece length", 0)
+          if piece_length <= 0 or len(info.get(b"pieces", b"")) != math.ceil(expected_size / piece_length) * 20:
+              raise SystemExit("Published torrent piece hashes are invalid.")
+          web_seeds = metainfo.get(b"url-list", [])
+          if isinstance(web_seeds, bytes):
+              web_seeds = [web_seeds]
+          if expected_web_seed.encode() not in web_seeds:
+              raise SystemExit("Published torrent points to the wrong web seed.")
+          print("Published torrent verified against the exact release ISO and web-seed URL.")
+          PY
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'boot.iso.torrent'
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -Fx 'ISO_PATH.torrent'; then
+            echo "Malformed torrent asset remains on the release." >&2
+            exit 1
+          fi
+          echo "Published ISO and verified torrent asset are reachable."

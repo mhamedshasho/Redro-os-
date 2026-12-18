@@ -1,0 +1,47 @@
+MANUS EXECUTION PLAN — WORK TO COMPLETION
+Primary objective: produce a verified Redro OS Core ISO below 2,000,000,000 bytes and validate it safely.
+
+PHASE 1 — ORIENT AND RECOVER CONTEXT
+1. Read AGENTS.md, MANUS_HANDOFF.txt, BUILD_FAILURE_HISTORY.txt, OWNER_AUTHORIZATION.txt, and RELEASE_GATES.txt.
+2. Fetch the latest repository state. Check open PRs, branches, Actions runs, artifacts, and current commits.
+3. Inspect Build #32 final result; it was accidentally triggered by a documentation change and is not a PR #5 validation run.
+4. Build #31 diagnostics artifact 16887420581 has already been inspected. The exact exit-code-5 cause is xorriso 1.5.8.pl02 rejecting the unsupported -find action -print. Replace it with a supported xorriso inspection method; do not remove or bypass kernel/initrd/UEFI checks.
+5. Compare PR #5 and PR #2. Integrate --iso-only, retained Lorax logs, build-context metadata, diagnostics, strict 2 GB enforcement, and mandatory UEFI checks into one coherent implementation.
+
+PHASE 2 — REDUCE THE IMAGE RESPONSIBLY
+1. Build #31 installed 2,272 packages. Its SquashFS live runtime was 3,896,214.24 KB (3,804.90 MB), 45.98% of an 8,472,856.79 KB uncompressed filesystem. Generate a complete installed RPM manifest and package-size breakdown.
+2. Inspect DNF package-group expansion. The current Kickstart includes @kde-desktop-environment plus explicit applications. Logs show broad dependencies/data including proj-data language/region datasets, LibreOffice data, and multiple font families. Establish actual package sizes and dependencies; do not guess.
+3. Design a minimal but complete KDE Plasma desktop profile. Preserve a usable graphical desktop, login manager, file manager, terminal, text editor, archive manager, screenshot tool, software center/update path, Anaconda installer, network manager/Wi-Fi, audio stack, firmware, graphics/network/storage drivers, kernel, initramfs, UEFI bootloader/shim, firewall, SELinux, accessibility, fonts, locale support, and recovery essentials.
+4. Consider removing duplicate applications, optional large office/media applications, redundant KDE app groups, development tools not needed by users, duplicate language packs, and unnecessary packages only after verifying dependencies and user impact.
+5. Do not remove essential firmware, drivers, kernel modules, security updates, SELinux, firewall, accessibility, installer components, or boot support merely to hit the size ceiling.
+6. Change one controlled package-selection group at a time; build and record the size delta. Avoid blind mass package removal.
+7. Check whether compression settings, filesystem composition, and live image tooling offer safe size improvements. Measure actual final ISO size.
+
+PHASE 3 — BUILD AND VALIDATE
+1. Run shell syntax checks and Kickstart validation.
+2. Narrow workflow path filters so documentation-only changes do not launch multi-hour ISO builds.
+3. Trigger the Fedora 45 CI build on the correct source commit. Preserve all logs and failure artifacts.
+4. Continue debugging from the first causal error until CI produces the ISO and the strict size check passes.
+5. Verify exact byte size is below 2,000,000,000, SHA-256, ISO filesystem integrity, kernel, initrd, and required UEFI files. Validate legacy BIOS files if supported.
+6. Upload the ISO only after all automated validation steps pass.
+
+PHASE 4 — VIRTUAL MACHINE TESTING
+1. Boot the ISO in a disposable UEFI VM.
+2. Test the desktop session, login, display resolution, keyboard, mouse, audio, network, Wi-Fi where virtual hardware supports it, file manager, terminal, browser, settings, Discover, and basic applications.
+3. Test legacy BIOS boot if supported and claimed.
+4. Run Anaconda only against a newly created disposable virtual disk. Never target a real disk or any disk with important files.
+5. Inspect the installer's disk selection and storage summary. Confirm it only writes to the selected virtual disk.
+6. Verify permanent user creation, password handling, sudo policy, SDDM behavior, SELinux, firewall, network, reboot, and updates.
+7. Ensure the live redro user's empty password, autologin, and passwordless sudo do not leak into the installed system.
+8. Record screenshots/logs and pass/fail results. Do not mark a gate passed without evidence.
+
+PHASE 5 — CORE LIGHT AND FINISH
+After Core has a verified candidate, inspect and complete the Debian XFCE edition as a separate build pipeline. Reuse shared branding and docs, not Fedora-specific packages or build commands. Validate its build, ISO size, boot, installer, first boot, updates, and hardware basics separately.
+
+WORKING RULES
+- Work autonomously; do not wait for routine approval.
+- Do not spend available credits on repeated summaries. Spend them on code inspection, package analysis, build attempts, diagnostics, fixes, and VM testing.
+- If a long test is running, work on independent tasks when possible.
+- Keep a concise progress/status file with commit, run ID, result, artifact URL, exact errors, and next action.
+- Do not stop after creating a PR. Continue until the fix is tested and integrated.
+- Never say "done" unless the corresponding acceptance evidence exists.

@@ -1,0 +1,358 @@
+CORE ENGINEERING BRANCH HANDOFF
+This is work/core-iso-build. Default branch is main; canonical handoff documents are linked in AGENTS.md. Read the main-branch documents before implementation.
+
+Core = Fedora Linux 45 + KDE Plasma. Core Light = Debian + XFCE, separate package ecosystem.
+Latest branch head at handoff: cd7988033a9cd5a0213cd492b028ad53d07ed0f7. This includes docs/handoff changes; build scripts are still the pre-PR #5 base implementation.
+
+Open work:
+PR #5 https://github.com/mhamedshasho/Redro-os-/pull/5 — adds --iso-only and Lorax diagnostics; latest head 35ee30cf6f4f933b1fc619fc781951d0b7f343ee; still old 1.70 GB threshold and UEFI check is non-mandatory.
+PR #2 https://github.com/mhamedshasho/Redro-os-/pull/2 — strict <2,000,000,000-byte ceiling and mandatory UEFI checks; latest head 519b1100334ff2b2a0077dc3dc3649841227d928; older output-path implementation.
+PR #3 https://github.com/mhamedshasho/Redro-os-/pull/3 — documentation only.
+
+Build #31 https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924:
+- --iso-only worked and generated top-level boot.iso.
+- Size 4,285,315,072 bytes (4.285 GB); SHA-256 59e19124ca12340c3a3f8c84ead1d78d9d0d69af3933a99980ccfa9e09fa2367.
+- Exit code 5 came from invalid xorriso syntax: xorriso 1.5.8.pl02 rejects -print as an action to -find. Exact diagnostic: "-find[ix]: unknown option '-print'".
+- Replace with a supported xorriso inspection command; do not remove kernel/initrd/UEFI checks.
+- program.log reports 2,272 installed packages; SquashFS was 3,804.90 MB, 45.98% of an 8,472,856.79 KB uncompressed filesystem.
+- Diagnostics artifact: https://github.com/mhamedshasho/Redro-os-/actions/runs/49550321924/artifacts/16887420581.
+- No successful ISO artifact or VM test exists.
+
+Build #32 https://github.com/mhamedshasho/Redro-os-/actions/runs/49618065261 was triggered by updating build/core/README.md because workflow paths include all build/core/**. It runs on this branch's old script, not PR #5's --iso-only code. It was still in progress at handoff. Inspect its result, but do not treat it as validation of PR #5. Narrow workflow paths to avoid docs-only builds.
+
+Next: inspect Build #32 result; integrate PR #5 output/diagnostics and PR #2 strict 2 GB/UEFI checks; inspect the full RPM manifest and DNF group expansion; reduce package selection safely below 2 GB; rerun CI; boot and install only in disposable VMs.
+
+The live Kickstart user currently has empty password, SDDM autologin, and passwordless sudo. Verify these do not reach the installed system. Kickstart includes clearpart --all; installer storage safety must be proven only with a disposable virtual disk.
+
+Owner authorizes Manus to modify all project code/config/docs/assets and build/test autonomously, create commits/branches/PRs, and merge validated work. About 2,000 credits are available and should be used productively to finish. Full authorization and safety boundaries are in OWNER_AUTHORIZATION.txt on main.
+
+
+## Current execution update — 2026-12-15
+
+Working branch: `work/core-iso-build`, based on `16b16125d64ab120c7e1d01ca0b9d2b879176423`. Build #32 completed with failure: Lorax wrote the ISO under `images/boot.iso`, while the old wrapper searched only the result-directory top level; diagnostics are retained in `/home/ubuntu/redro-evidence/build32-artifacts/redro-os-core-diagnostics-32/`.
+
+The Core implementation combines `--iso-only`, the strict `< 2,000,000,000` byte ceiling, Lorax/Anaconda diagnostics, and an explicit Fedora 45 KDE package selection. The validator uses supported xorriso `-exec lsdl` inspection and requires kernel, initramfs, `EFI/BOOT/BOOTX64.EFI`, `EFI/BOOT/grubx64.efi`, and an El Torito catalog with BIOS and UEFI boot entries. The completed ISO is used to capture the target RPM inventory from its read-only SquashFS root; no build-host package list substitutes for the target manifest.
+
+Local checks passed: `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, GitHub Actions YAML parsing, `git diff --check`, and the synthetic ISO suite covering supported xorriso listing, BIOS/UEFI boot entries, missing boot catalog, missing GRUB loader, and rejection at the exact configured byte limit. These are script/fixture checks only. No new hosted build or VM boot/install test has yet completed; this sandbox has no `/dev/kvm`.
+
+Next action: commit and push the pipeline changes to this authorized engineering branch, inspect the resulting Actions run and package manifest, then iterate from the first causal failure until a structurally validated ISO is strictly below 2,000,000,000 bytes. Keep VM/installer/security gates open until evidence from a disposable VM exists.
+
+
+## CI execution update — 2026-12-15
+
+Pipeline commit `a6395f80eccea5b0ef957a0c90349c78214282f7` was committed and pushed to `work/core-iso-build`. GitHub Actions run #33, ID `49630659103`, completed with failure: https://github.com/mhamedshasho/Redro-os-/actions/runs/49630659103. Its exact error and the absence of a package transaction, ISO, and size measurement are recorded below.
+
+
+## Build #33 result and corrective action — 2026-12-15
+
+Run #33 (ID `49630659103`, source commit `a6395f80eccea5b0ef957a0c90349c78214282f7`) failed before package composition or ISO creation. Its diagnostics artifact is [redro-os-core-diagnostics-33](https://github.com/mhamedshasho/Redro-os-/actions/runs/49630659103/artifacts/16923530390) and is also retained locally under `/home/ubuntu/redro-evidence/build33-artifacts/run33/`. Fedora 45 Kickstart validation and the xorriso 1.5.8 regression suite passed. The first causal error from livemedia-creator was: `The results_dir (/results/iso-output) should not exist, please delete or move its contents`. The wrapper had recreated the cleared output directory immediately before invoking Lorax.
+
+Correction prepared locally: canonicalize and remove the result path but leave it absent until `livemedia-creator` creates it. Shell syntax, ShellCheck, Fedora 45 Kickstart validation, workflow YAML parsing, and all validator regression tests pass after the fix. No target package transaction, ISO, or size measurement occurred in Build #33. Next: commit/push this correction with the handoff, then inspect the next build for package-resolution or later-stage errors.
+
+
+## Build #34 result — 2026-12-15
+
+Run #34, ID `49631336446`, used source commit `d519f77bff4852134e87e46832fc77326bf9248c`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49631336446. The Fedora package transaction and Lorax ISO composition completed, but the wrapper exited 22 because the Kickstart `%post --nochroot` RPM inventory was not visible in the outer `/results` mount. Diagnostics are retained under `/home/ubuntu/redro-evidence/build34-artifacts/run34/`.
+
+Lorax reported 1,093,638 sectors. Multiplying by 2,048 bytes gives a sector-derived estimate of 2,239,770,624 bytes (2.239771 decimal GB), above the 2,000,000,000-byte ceiling. The wrapper stopped before recording a final file stat, SHA-256, or validator report. The ISO is not a verified artifact.
+
+## Run #35 preparation — 2026-12-15
+
+The Kickstart manifest-writing commands are removed. A new helper extracts `/LiveOS/squashfs.img` from the completed ISO, mounts the direct SquashFS root read-only, and queries the target RPM database for package names and installed sizes. The wrapper captures this inventory before running strict ISO validation. It still runs the validator when inventory capture fails, so size, checksum, and structure diagnostics can be retained. It writes the package-size summary before returning an oversized-ISO failure.
+
+Local checks passed for Bash syntax, ShellCheck with external-source resolution, Fedora 45 `ksvalidator`, the existing synthetic ISO validator suite, the new xorriso/RPM-inventory helper regression suite, GitHub Actions YAML parsing, and `git diff --check`. The actual privileged SquashFS mount and RPM database query remain to be verified in hosted CI. No ISO candidate has passed the size ceiling; VM, installer, and security gates remain open.
+
+
+## Run #35 — 2026-12-15
+
+Run #35, ID `49636631999`, built source commit `8058073b738517ca8f35700db3bc4b3cefc7450b`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49636631999. Fedora package composition, Lorax ISO creation, and post-build inventory capture completed. The ISO is 2,239,905,792 bytes, SHA-256 `9fb7ea42d0263bda32ce8d83ec2ef9c1937cba80cb8a8bfbce58715f744d15ed`. The target SquashFS contains 1,378 RPMs totaling 4,629,153,882 RPM-reported installed bytes. Kernel, initramfs, required EFI loader, and BIOS/UEFI catalog checks passed. The only validator failure was the strict size gate; this is not a verified release candidate.
+
+Run #35 diagnostics are retained under `/home/ubuntu/redro-evidence/build35-artifacts/redro-os-core-diagnostics-35/`. The image must shrink by at least 239,905,793 bytes to pass the strict `<2,000,000,000`-byte limit. No essential package was removed for Run #35. The eight-family review is complete; the next section records the source-backed Qt WebEngine dependency-closure trial. VM boot and installer validation remain open; this sandbox has no `/dev/kvm`.
+
+
+## Run #36 Qt package-resolution failure — 2026-12-16
+
+Run #36, ID `49652014357`, built commit `cff27aa7e9d08f002ce91a8e33e6ac1298134562` and completed with failure: https://github.com/mhamedshasho/Redro-os-/actions/runs/49652014357. Fedora required `libQt6WebView.so.6` for `plasma-discover`, but the Kickstart excluded `qt6-qtwebview`. The resolver then could not install Discover or its notifier. The failure occurred during Anaconda software selection, before package installation, Lorax composition, ISO creation, or target RPM inventory. No size, checksum, or target manifest exists for this run.
+
+The Run #35 inventory reports 318,492,417 installed bytes (303.74 MiB) across the five Qt/web-login packages tested in Run #36. That total does not predict compressed ISO savings. Run #35 remains 239,905,793 bytes above the strict ceiling. Keep Discover and package-center support, firmware, graphics, kernel modules, accessibility, installer, security, and boot components.
+
+Follow-up candidates if the next trial remains oversized: `firefox-langpacks` is 48.35 MiB installed but contains Arabic Firefox UI translations; `ibus` is 147.37 MiB while `ibus-libs` is required by Plasma, and Arabic XKB (`us,ara`) must be configured/tested before removing the daemon; two static Noto families total 94.65 MiB but need transaction/reverse-dependency and font-fallback checks; `cpp` is 42.57 MiB with no installed hard reverse dependency found. Retain `git-core`, Capstone, LLVM libraries, Flite's accessibility-related dependencies, and the already protected hardware/security packages unless a separate evidence-backed review changes that.
+
+Sources include Fedora 45 release/update RPM metadata (`https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/repodata/repomd.xml`, `https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/repodata/repomd.xml`), Qt package records (`https://packages.fedoraproject.org/pkgs/qt6-qtwebengine/qt6-qtwebengine/fedora-45-updates.html`, `https://packages.fedoraproject.org/pkgs/qt6-qtwebview/qt6-qtwebview/fedora-45-updates.html`), and the official Kickstart reference (`https://pykickstart.readthedocs.io/en/latest/kickstart-docs.html`). Run #36 resolver logs are in `/home/ubuntu/redro-evidence/run36-job.log` lines 1995–2014. VM and installer validation remain open because this sandbox has no `/dev/kvm`.
+
+## Run #37 result — 2026-12-16
+
+Run #37, ID `49656040520`, used commit `4b726a33585d9008622690e8640ec3de809742d8`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49656040520. Its diagnostics artifact is `16936300011`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49656040520/artifacts/16936300011. The ISO was not published because post-build validation failed the strict size gate.
+
+The ISO measures 2,242,019,328 bytes and has SHA-256 `c490225ba745a1721a6060d5c117a8aa6770e8b7e4ab2ed7d2451e1c54db6ec0`. It is 242,019,328 bytes above the 2,000,000,000-byte ceiling; at least 242,019,329 bytes must be removed to reach a passing size. The explicit validator failure is size. Separate ISO reports show kernel, initramfs, required EFI loaders, and BIOS/UEFI El Torito entries.
+
+The target SquashFS inventory contains 1,378 RPMs and 4,629,153,882 RPM-reported installed bytes. Run #37's target package manifest and size table are byte-identical to Run #35. The ISO grew 2,113,536 bytes relative to Run #35, all in the SquashFS payload; the English/Arabic translation-filter trial produced no net image reduction. The package-profile and inventory regression tests passed in hosted CI. A VM boot or installer test has not been performed.
+
+## Run #38 package-profile plan — weak-dependency filtering
+
+Run #38 added `%packages --exclude-weakdeps` while retaining the English/Arabic language filter. It explicitly kept Arabic keyboard switching (`us,ara`), Firefox Arabic langpacks, Discover and AppStream data, Orca and speech support, firmware/drivers, network/audio, Anaconda, security, and recovery tools. The completed build and the later audit correction are recorded below.
+
+Run #38's size, package-inventory, and audit findings follow. The original required-package checker used prefix matching and did not prove every protected RPM was present.
+
+## Run #38 result and audit correction — 2026-12-16
+
+Run #38, ID `49660890842`, used commit `c8d256d1fb83ba2fca1807b3161da328a8ec45b1`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842. Its diagnostics artifact is `16937741219`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49660890842/artifacts/16937741219. The ISO was composed, its target RPM inventory captured, and BIOS/UEFI El Torito entries plus kernel, initramfs, and UEFI loaders were found. Validation failed because the ISO was 2,024,767,488 bytes, 24,767,488 bytes over the strict ceiling. SHA-256: `1601f245344dd7cbf13237e008e4ed91ccf299223f367fba298e861349140069`. No ISO was published.
+
+The target inventory contains 1,079 RPMs and 3,971,670,728 RPM-reported installed bytes. Run #38 removed 299 RPMs and 657,483,154 installed bytes compared with Run #37. The initial protected-package checker reported PASS, but a later exact-name audit found that `linux-firmware` was absent. The checker matched `linux-firmware-whence` by prefix, so Run #38 did not satisfy the firmware requirement. Treat the prior audit result and matching test as invalid; see `/home/ubuntu/redro-evidence/run38-package-audit-findings.txt` and `/home/ubuntu/redro-evidence/run38-results-summary.txt`.
+
+The correction captures a standalone RPM package-name inventory and checks required names with full-line equality. Regression coverage includes `linux-firmware-whence` failing to satisfy `linux-firmware`. Run #39 established that KDE settings require static `google-noto-sans-fonts`; keep and audit it. The next Kickstart explicitly includes `linux-firmware` and excludes optional `qt6-qtpdf` while retaining Discover's web components. Hosted package resolution, size, and exact-name inventory validation remain pending.
+
+No VM boot, installer, permanent-user security, or hardware test has been performed. The sandbox lacks `/dev/kvm`; keep those release gates open.
+
+
+## Run #39 package-resolution failure — 2026-12-16
+
+Run #39, ID `49665072897`, used commit `a6ea20cddf9015d37beb71ba16baa0791e1cd22f`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49665072897. Diagnostics artifact `16938861641`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49665072897/artifacts/16938861641. The build stopped during Anaconda software selection, before RPM installation, Lorax ISO composition, inventory capture, or size validation. No ISO or target inventory exists for Run #39.
+
+The first causal error is a Kickstart exclusion conflict. `kde-settings-plasma-44.0-1.fc45.noarch` requires `google-noto-sans-fonts`, but the trial filtered that exact package out. This prevents `plasma-workspace` and `plasma-desktop` from resolving. Keep the static Noto Sans package. The other log messages about systemd presetting, GRUB overlay path, and build-container DBus are not the package-resolution failure.
+
+## Run #40 failed Qt PDF exclusion candidate
+
+Run #40 tested the Run #39 correction: it kept and audited `google-noto-sans-fonts`, explicitly selected `linux-firmware`, and excluded `qt6-qtpdf` (26,077,611 installed bytes in Run #38). The hosted resolver showed that `qt6-qtwebengine` has a hard exact-version dependency on Qt PDF. That exclusion prevents `qt6-qtwebengine`, `qt6-qtwebview`, and Discover from resolving. Restore and explicitly protect `qt6-qtpdf`; retain `qt6-qtwebview`, `qt6-qtwebengine`, Discover, AppStream, and all other protected desktop, Arabic, accessibility, firmware/driver, security, installer, network/audio, and boot packages.
+
+Run #40 ID `49666947023`, commit `d6a5c207ea93774d1311b0b4a8db161adc89925f`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49666947023. Diagnostics artifact `16940995419`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49666947023/artifacts/16940995419. No RPM installation, ISO, target inventory, checksum, or size measurement completed. Full evidence is in `/home/ubuntu/redro-evidence/run40-results-summary.txt` and `/home/ubuntu/redro-evidence/build40-artifacts/`.
+
+## Next controlled trial after Run #40
+
+Run #41 restored and audited `qt6-qtpdf`, retained `linux-firmware` and the full Discover dependency chain, and passed Lorax XZ arguments `-b 1M -Xdict-size 1M -no-recovery`. Lorax's program log confirms those options reached the runtime SquashFS and reports XZ with 1,048,576-byte data blocks. The inventory checker falsely rejected the expected superblock because it required the literal suffix `bytes`; it also copied the report too late, so no superblock report or target RPM inventory was retained. Run #41's ISO exceeded the strict size gate. The Fedora proposal's reported 142 MiB saving was on different test media and is not Redro size evidence.
+
+
+## Run #41 local validation — 2026-12-16
+
+The Run #41 commit passed `bash -n`, ShellCheck, Fedora 45 `ksvalidator`, package-profile regression tests, exact target-package requirement tests, target RPM inventory/SquashFS-superblock fixture tests, ISO validator regression tests, GitHub Actions YAML parsing, Lorax compression argument shape/splitting, and `git diff --check`. Hosted build results follow.
+
+## Run #41 hosted result — 2026-12-16
+
+Run #41, ID `49669919156`, used commit `bba385731c3b87973041b0c200a924ff5a802dfa`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156. Diagnostics artifact `16941491475`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49669919156/artifacts/16941491475. The package transaction and Lorax ISO composition completed. The run then failed target inventory capture because the helper expected `Block size 1048576 bytes`, while the standard `unsquashfs` output format omits the word `bytes`. Copy the superblock report before gating so failures retain the evidence.
+
+Run #41 composed ISO size: 2,037,723,136 bytes (2.037723136 decimal GB). SHA-256: `89bf1d95c21852d07988d2147d4833b814ad404a45ddda8e4c65a664f4671196`. The strict check rejected it; it is 37,723,136 bytes too large, and needs at least 37,723,137 bytes removed to pass. Program log records `mksquashfs ... -comp xz -b 1M -Xdict-size 1M -no-recovery` and reports XZ, data block size 1048576. The target RPM inventory was not captured; do not infer target package sizes from the build-host manifest. Full evidence: `/home/ubuntu/redro-evidence/run41-results-summary.txt`, `/home/ubuntu/redro-evidence/run41-job.log`, and `/home/ubuntu/redro-evidence/run41-artifacts/`.
+
+## Run #42 hosted result — 2026-12-16
+
+Run #42, ID `49673155160`, used commit `a6ebd2449fb4f02aabc3820099cfa6a75d1b3da0`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160. Diagnostics artifact `16941579907`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49673155160/artifacts/16941579907. Package selection, Lorax image composition, target RPM inventory capture, and SquashFS inspection completed. The only validator failure reported was the strict size gate; no ISO was published.
+
+Run #42 ISO size: 2,037,264,384 bytes (2.037264384 decimal GB), SHA-256 `dac63a644881ca62ec879b5771ec02035ae987260753c696e22f4fc153b8dc5b`. It is 37,264,384 bytes over the `<2,000,000,000` ceiling; at least 37,264,385 bytes must be removed. Target inventory: 1,079 RPMs and 3,958,346,974 RPM-reported installed bytes. Exact protected-package name validation passed. The runtime SquashFS is 1,748,976,409 bytes, XZ, 1,048,576-byte blocks. ISO inspection reports BIOS and UEFI El Torito entries, EFI loaders, kernel, and initramfs.
+
+The `firefox-langpacks` exclusion did not solve the size gap. Run #42's ISO is 458,752 bytes smaller than Run #41, which is not enough to pass and cannot be attributed solely to that package because Run #41 lacks a target inventory. Firefox itself occupies 314,968,273 installed bytes in Run #42. Retaining Firefox while dropping its all-locale language bundle is therefore abandoned as the size strategy.
+
+## Run #43 controlled browser trial
+
+Replace preinstalled Firefox with Fedora's official Falkon browser. Fedora's Fedora 45 package metadata lists `qt6-qtwebengine` as a Falkon dependency; the target already includes that package for Discover, avoiding a second browser engine. Falkon provides HTTP/HTTPS browser handlers. Firefox remains available from Fedora's official repositories and can be installed through Discover after boot. This preserves a browser while testing a material, measured reduction; it does not remove the Arabic system locale, Arabic keyboard layout/switch, or fonts, nor accessibility, graphics/firmware, security, installer, network/audio, or boot support. Source: https://packages.fedoraproject.org/pkgs/falkon/falkon/fedora-45.html.
+
+Run #42 local validation passed: Bash syntax, ShellCheck, Fedora 45 `ksvalidator`, package-profile and exact-name tests, inventory fixtures including `unsquashfs` report preservation/failure, ISO validator regression tests, workflow YAML parsing, and `git diff --check`. Hosted capture fixed the Run #41 report-matching defect. No ISO candidate has passed the size gate. No VM boot, installer, permanent-user security, or hardware test has been performed.
+
+
+## Run #43 hosted result — Core size milestone passed
+
+Run #43, ID `49676586738`, used commit `78a3ef5bccc5d16583761c483e69e6b1678cde22`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738. The build, target RPM audit, SquashFS inspection, and automated ISO checks passed. ISO artifact `redro-os-core-iso-43`, ID `16943034187`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738/artifacts/16943034187. Diagnostics artifact `redro-os-core-diagnostics-43`, ID `16942464934`: https://github.com/mhamedshasho/Redro-os-/actions/runs/49676586738/artifacts/16942464934.
+
+ISO size: 1,941,565,440 bytes (1.941565440 decimal GB), SHA-256 `d385b5a7ec94773fc2b8bf165b97725870f62c36d7150b2d2dfac10d3b3d54a2`. It is 58,434,560 bytes below the strict 2,000,000,000-byte maximum. Validator reports pass for filesystem, size, kernel/initramfs, BIOS/UEFI El Torito entries, and UEFI loaders. The ISO listing includes `/images/pxeboot/vmlinuz`, `/images/pxeboot/initrd.img`, `/EFI/BOOT/BOOTX64.EFI`, and `/EFI/BOOT/grubx64.efi`.
+
+The target inventory has 1,077 RPMs and 3,658,125,247 RPM-reported installed bytes. Exact-name required-package validation passed. SquashFS is 1,653,279,080 bytes, XZ, with 1,048,576-byte blocks. The Falkon browser occupies 14,848,235 installed bytes; Run #42's Firefox package occupied 314,968,273 bytes. Run #43's ISO is 95,698,944 bytes smaller than Run #42. Arabic system locale, keyboard, and fonts remain. Firefox is available through official Fedora repositories and Discover.
+
+This result supersedes the Run #43 pre-build status above. The Core size and automated ISO-integrity milestone is complete, but it is not release-ready. The build report explicitly says UEFI/BIOS VM boot, installation, and VM validation were not performed. Next: run disposable UEFI and BIOS VM boot tests; test the desktop; install only to a new disposable virtual disk; verify permanent-user, sudo, SELinux, firewall, reboot, and updates. Then continue Core Light on the separate Debian XFCE branch. The current sandbox is ARM64 without `/dev/kvm` or QEMU, so use a suitable x86_64 runner or VM.
+
+Detailed local evidence summary: `/home/ubuntu/redro-evidence/run43-results-summary.txt`. Local evidence paths may not persist after an environment reset; prefer the GitHub Actions run and artifacts above.
+
+
+## Run #50 QEMU result and follow-up — 2026-12-16
+
+Run #50 (`49719548536`, https://github.com/mhamedshasho/Redro-os-/actions/runs/49719548536) used the same Run #48 ISO in both firmware modes: `1,943,545,856` bytes; SHA-256 `fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac`. Both BIOS and UEFI jobs reached a text login prompt and the desktop gate failed. This conflicts with Run #49 (`49717425014`): its BIOS and UEFI 300-second VGA screenshots clearly show the KDE panel, launcher, task icons, system tray and clock on that identical ISO (evidence artifact ID `16962489221`). Treat live desktop boot as inconsistent/unresolved, not passed or fixed. The Run #50 300-second screenshots were black; by roughly 342–350 seconds both modes displayed `fedora login:`.
+
+Run #50's captured BIOS TTY evidence confirms the live `redro` account can log in and `id` reports UID 1000, the configured default is `graphical.target`, and the SDDM journal contains `Started sddm.service`. The SDDM status line was corrupted/truncated by the test's long command input, the next SDDM journal capture was unreliable, and the KDE session-directory listing was not captured. The output also records SDDM's locale fallback from `ANSI_X3.4-1968` to `C.UTF-8`; that warning alone does not establish the startup failure. UEFI identity probing was not verified. Do not infer SDDM is the root cause or make image/package changes from these incomplete diagnostics.
+
+Improved `build/core/qemu-live-boot-smoke.py` to clear the TTY before each read-only command, execute short diagnostics separately, wait for command output, and capture an independent screenshot for each result. Probes now include graphical target, SDDM active/enabled/status and journal, Wayland/X11 session files, SDDM autologin configuration, and recent boot errors. Added tests for supported diagnostic command characters and isolated command capture. Local checks on this change passed: Python compilation, 24 QEMU regression tests, all four Core shell regression suites, and `git diff --check`. Fedora `ksvalidator` was unavailable because `python3-pykickstart` is not in the sandbox's configured apt sources; no Kickstart file changed. No Fedora/Kickstart/ISO content changed, so retest the exact Run #48 ISO before rebuilding.
+
+The local commits `94a031e` (diagnostic harness/tests) and `39f602d` (permission-blocker handoff) were not pushed as those original Git commit objects: CLI pushes returned HTTP 403. The authenticated GitHub web session published the tested harness as `a43a58701ca17e3962d2d57dd4a738423053a510` (`test(core): isolate live-session diagnostics`) and the regression tests as `09a93a1f130e7f04a670377d2deb5c1b454e0492` (`test(core): cover isolated live-session diagnostics`). After fetching, SHA-256 comparisons confirmed the remote harness and test files exactly match the locally tested files. The remote branch head is `09a93a1` before this handoff update.
+
+QEMU workflow run #11 (`49734896792`; https://github.com/mhamedshasho/Redro-os-/actions/runs/49734896792) was manually dispatched from `main` on 2026-12-16 using Run #48's exact identity: build run `49712116867`, source commit `b044de708f7c917a65937ebdc8c44a8d21ac7dc2`, artifact `redro-os-core-iso-48`, ISO size `1,943,545,856` bytes, and SHA-256 `fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac`. Run #11 completed successfully in 11m15s; the BIOS and UEFI QEMU tests and desktop gate passed, with no guest disk or network. The desktop was detected at 305.2s (BIOS) and 303.7s (UEFI). Artifact `redro-core-qemu-49734896792` (ID `16969837754`): https://github.com/mhamedshasho/Redro-os-/actions/runs/49734896792/artifacts/16969837754. The artifact result JSON in both modes confirms the same ISO size and SHA-256.
+
+Run #11's screenshots show a KDE panel/tray and clock, but both use the generic Fedora KDE wallpaper and Fedora icon; `redro_wallpaper_detected` is false, so Redro desktop branding remains unverified. The post-desktop TTY diagnostic did not authenticate: BIOS ended at `fedora login:`; in UEFI the first login capture was still the graphical desktop and the later identity screenshot shows literal `id` at the `fedora login:` prompt. Neither mode produced a verified `id` result, so SDDM status/journal, session-file listings, autologin config, package probes, and boot-error probes were not captured. This is a diagnostic synchronization defect, not evidence that SDDM is the cause. Run #50 still conflicts with the successful Run #49 and #11 desktop screenshots; do not call desktop startup stable or resolved.
+
+Corrected the local harness to wait for the TTY login prompt, wait for a `redro` shell prompt before sending `id` or service probes, handle an empty-password prompt only when visible, and query installed Plasma/SDDM packages. Python compilation, 29 QEMU regression tests, all four Core shell regression suites, and `git diff --check` pass; these changes have not yet been published. Next: publish the tested harness, tests, and this handoff; retest the same Run #48 ISO in BIOS and UEFI; inspect the new SDDM/session/package evidence before any image change. Keep desktop reliability, Redro branding, installation, networking, essential apps, security, and release gates open until directly tested.
+
+
+## QEMU diagnostic synchronization continuation — 2026-12-16
+
+The corrected harness was published as commit `afa4c33cf2da47b6338980ba69fda2a26267396c` (`test(core): synchronize live TTY diagnostics`). The expanded regression suite was published separately as commit `52885d57ff79273344e5b9600a70bd2586c6c52a` (`test(core): cover TTY prompt synchronization`). The remote regression-test blob SHA-256 is `423fe3af210f40e67fac347b560c12a9fb34c5785ab65290450ba6b85f34fddd`, matching the locally tested file. This supersedes the earlier statements above that the corrected harness/tests were unpublished.
+
+Next: publish this handoff as its own root-level commit, verify that the remote handoff, test suite, and harness match local content, then fetch and align the working branch. Dispatch the main QEMU workflow using the exact Run #48 ISO identity (1,943,545,856 bytes; SHA-256 `fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac`). Inspect both firmware modes' screenshots and prompt-synchronized TTY evidence before interpreting the cause. No ISO content changed; do not rebuild unless later evidence justifies an image fix. Desktop startup remains inconsistent and unresolved, and no stability or release claim is warranted.
+
+
+## Desktop diagnostics continuation — 2026-12-16
+
+QEMU Run #14 (run ID `49765894342`) was executed against the exact Core ISO 48 artifact (1,943,545,856 bytes; SHA-256 `fe05687a7cb72b46e7f00505bb8eab5569bc1d23d16aa48c51db52d1960df9ac`). BIOS and UEFI both reached the Fedora text login instead of a graphical desktop. The live user login and UID 1000 identity probe succeeded in both modes. The target reports `graphical.target`; SDDM is active and enabled; `/usr/share/wayland-sessions/plasma.desktop` exists; `plasma-desktop`, `plasma-workspace`, `kwin`, `sddm`, and `sddm-wayland-plasma` are installed. `/usr/share/xsessions` is empty and `plasma-workspace-x11` is not installed, consistent with the intended Wayland-only package selection. The captured SDDM journal only records service startup and a locale fallback. KDE journal errors include failed `plasma-ksplash.service` and `plasma-startupsound.service`; BIOS additionally records KWin output configuration `EAccess` errors. These messages are not yet a proven root cause.
+
+The QEMU diagnostic artifact is `redro-core-qemu-49765894342` (artifact ID `16984900577`). The full ZIP was inspected. Added further read-only probes to `build/core/qemu-live-boot-smoke.py` for process/session state, SDDM Wayland package files/configuration, Xorg/Wayland package presence, failed units, and expanded SDDM/kernel error journals. Updated regression expectations. Published harness commit `e0bbd26fcb9258ed5912867214ededd80d201d2a` and tests commit `3f155b61efc5c3f9e66d0ee31e944bed1a5222e5`. Rerun attempt 2 of QEMU Run #14 was queued against the same ISO 48 identity to collect the expanded diagnostics. Do not infer the cause or modify package selection until this evidence is available.
+
+Core ISO Build #49 (run ID `49771068717`, source commit `8fe5825d6e11dba072230e3936d68e4169defc9c`) completed successfully. It produced ISO size `1,946,269,696` bytes (1.946270 decimal GB), SHA-256 `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`. Structural ISO validation, strict size ceiling, kernel/initramfs, BIOS/UEFI El Torito entries, and UEFI loader checks passed. Target inventory: 1,084 RPMs. Build report explicitly states that VM boot and installer validation were not performed by the build script. Diagnostics artifact ID `16986836526`; ISO artifact ID `16986597141`.
+
+Core ISO Build #54 (run ID `49772367209`, source commit `121822a8b330d44707ae5e96c4634cf32e702321`) is building the latest Kickstart including the Redro terminal ASCII/system-information script and its corrected executable mode. Wait for its exact size/checksum and artifact before choosing the QEMU source. The terminal script is sourced from interactive Bash profiles and prints the Redro logo alongside OS/kernel/uptime/CPU/GPU/memory/display information. Its build result is not yet known.
+
+
+## Terminal system information and current CI — 2026-12-16
+
+Build #49's automatic release workflow completed successfully (publish run ID `49773309479`). The prerelease `redro-core-iso-49` contains `boot.iso` (1,946,269,696 bytes), `boot.iso.torrent` (9,686 bytes), `SHA256SUMS`, and `TORRENT-SHA256SUMS`. Release URL: https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-49. The torrent-generation and upload steps both passed.
+
+Updated both `main/README.md` and `work/core-iso-build/README.md` to replace stale Build #31 status with the verified Core ISO 49 facts and explicit open boot/installer gates. The branch README update is commit `f11ad6a860a69e7c830b59708ea451333f9ee5d1`; main README update is `d4101ee9c127d69d45abf39dea9c34c13f3292e2`.
+
+The terminal system-information script depends on `lspci` and `xrandr` to report GPU and display resolution. Run #49's target inventory did not include the `pciutils` or `xrandr` packages, so those fields would otherwise fall back to `unknown`. Added both packages to the Core Kickstart and to the package-profile and exact target-package regression gates. Commits: Kickstart `f46f413f4468ad143ee21f55d942bfac5f618dba`, profile test `eb678641b2bdd9f597d45790a49adf16b3339c60`, package gate `fe616f353ea52293581f29b378c0bb56bda0305c`. These changes trigger Build #57; Build #55 and #56 were superseded/cancelled during rapid sequential file updates. Build #57 is queued behind Build #54 and must be checked for Fedora package resolution and the strict ISO size ceiling.
+
+QEMU Run #14 attempt 2 failed before boot because the new diagnostics regression test attempted to type uppercase X in Fedora's case-sensitive RPM package names, while the QMP keyboard helper intentionally accepts only lowercase characters. Removed the uppercase-only Xorg package names from that probe; the existing ISO 48 inventory already established that the Xorg server package is absent. The probe now checks lowercase SDDM Wayland and Plasma package names, plus process/session state, installed SDDM Wayland files/config, failed units, and longer journals. Updated commits: harness `a2f34e4436fdd91c0b906ae3b847b0b5950d4ee9`, tests `77702c7368df080843cdf9feb692f0c8608ffd92`. QEMU Run #14 attempt 3 passed the unit-test step and is now downloading ISO 48 before the BIOS/UEFI retest. Its outcome is pending.
+
+Build #54 remains in progress at source commit `121822a8b330d44707ae5e96c4634cf32e702321`; it includes the terminal logo/system-information script and corrected executable mode. Build #57 contains those changes plus `pciutils` and `xrandr`. Do not treat either as a verified candidate until exact ISO size, checksum, and build gates are available.
+
+
+The default QEMU workflow inputs on `main` now point to Core ISO 49 (source run `49771068717`, commit `8fe5825d6e11dba072230e3936d68e4169defc9c`, artifact `redro-os-core-iso-49`, size `1946269696`, SHA-256 `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`). Updating the workflow triggered QEMU Run #15 (run ID `49774494724`), which is queued behind Run #14 attempt 3. This ensures the next automatic desktop test targets ISO 49 rather than the older ISO 48.
+
+
+## Plasma wallpaper follow-up diagnostics — 2026-12-16
+
+The existing Redro desktop configuration writes `/usr/share/backgrounds/redro/wallpaper-1.png` and `/home/redro/.config/plasma-org.kde.plasma.desktop-appletsrc`, with a matching copy in `/etc/skel`. Run #11 screenshots nevertheless showed the generic Fedora KDE wallpaper, so the wallpaper configuration has not been proven to apply at runtime. Do not call the Redro desktop branding complete based solely on files being copied into the image.
+
+Expanded the QEMU live-session read-only diagnostics to capture:
+- Whether `plasma-apply-wallpaperimage` is installed.
+- The installed `plasma-workspace` file inventory.
+- The actual Redro wallpaper directory and file listing.
+- The live user's actual Plasma wallpaper applet configuration.
+
+The commands use only characters supported by the QEMU keyboard helper. Updated the diagnostic regression command list. Commits: harness `fddaf8cf197fe80cb4f6336dc533d7f5ad037061`, tests `bee2864aa41aa95b65c1e7c8811cd912e623cbf3`. These commits trigger another QEMU workflow run against the current default ISO 49 once earlier queued runs complete. Use the captured evidence to decide whether the correct fix is a missing image, an invalid Plasma config, or an available wallpaper-apply utility; do not guess or alter KDE packages without evidence.
+
+
+## Torrent release pipeline repair — 2026-12-16
+
+The earlier release workflow generated torrents with UDP trackers only. A mobile client displaying zero downloaded bytes and unknown availability is consistent with tracker discovery failure; this was not enough evidence to prove the exact cause on the user's device.
+
+Updated the default-branch release workflow to:
+- Add HTTPS and HTTP tracker endpoints alongside the existing UDP trackers.
+- Embed a GitHub Release HTTP web seed pointing to the exact ISO asset published by that release.
+- Decode and validate the generated bencoded metainfo before publishing: payload name, exact ISO length, piece-hash count, HTTP(S) and UDP tracker presence, and exact web-seed URL.
+- Verify that both the published ISO web-seed URL and torrent asset URL are reachable after release upload.
+- Explain the web-seed fallback in the release notes.
+
+Commits: `af047e7735239a719216bf98c2d82007a69d12a6` (metadata generation and validation), `9624bdcee84724df376445f4b60efddbac2592d2` (published endpoint checks).
+
+The next successful Core build on `work/core-iso-build` should trigger the release workflow using this default-branch pipeline. Existing release `redro-core-iso-49` is unchanged; its torrent was generated before this fix. The new torrent behavior is not yet runtime-verified until a future release job completes and a client successfully downloads via the web seed or peers.
+
+
+## Torrent release correction — verified root cause and follow-up — 2026-12-16
+
+The published `redro-core-iso-57` release was inspected directly. It contains the old `boot.iso.torrent` (9,686 bytes) and an erroneous extra `ISO_PATH.torrent` (9,914 bytes). The failed release workflow #7 logs prove why: the runner received literal `TORRENT_PATH=${ISO_PATH}.torrent` and a literal-placeholder web-seed URL. The generated metadata itself passed its internal bencode checks, but the publish step used the wrong path and the post-publish HEAD check returned HTTP 404. Therefore the previous torrent repair was not live in the published release.
+
+Follow-up commits on main:
+- `ef41ef982cf958693c830b923f7f4a286df5e76e`: delete the malformed asset before upload; clobber the correctly named `boot.iso.torrent`; download the uploaded torrent and independently verify its ISO filename, exact length, piece count, and exact web-seed URL; assert the release contains `boot.iso.torrent` and no `ISO_PATH.torrent`.
+- `71bcb227982180cfdfd572943c9712844e502551`: add a manual `workflow_dispatch` input for a successful Core build run ID.
+- `f05ac649ea375c6734c8dda40a223bdd976fdf69`: preserve the source run ID in release notes for both automatic and manual publishing.
+
+Build #57 run `49773868722`, attempt 3, was still reported in progress at the last check. The existing release #57 remains wrong until the corrected release workflow runs against a completed successful source build. Do not direct users to its torrent as fixed. Manual recovery is now available from Actions → Publish Redro Core ISO prerelease → Run workflow, using the successful Core build run ID.
+
+
+## Redro live desktop integration repair — 2026-12-17
+
+The owner reported that the live ISO still displayed Fedora branding, did not apply Redro wallpapers, and had no visible Welcome or installer entry. The Run #49 target package inventory confirms that Fedora logo/background packages remained in the image; all three Redro wallpapers were not exposed in one wallpaper directory; Anaconda GUI was installed but no Redro desktop launcher was provided.
+
+Source changes now on `work/core-iso-build` (latest source commit at this note: `c3dd1c465e879d06ec287ed76ddf768b13c84055`):
+- Add native KDE Welcome dialog and first-run autostart, with a choice to install or explore the live desktop.
+- Add a Redro installer wrapper that launches `liveinst` when available or Anaconda's live-install mode, plus application-menu and desktop launchers.
+- Put all three approved Redro wallpapers in `/usr/share/backgrounds/redro/`; add a one-time KDE wallpaper initializer that preserves later user changes.
+- Add a Redro icon-theme overlay inheriting Breeze Dark, including Redro launcher icon names.
+- Replace the Plymouth spinner watermark with the Redro logo, select the spinner theme, and rebuild the initramfs.
+- Set `NAME` and `PRETTY_NAME` in the upstream os-release payload to Redro OS while retaining Fedora's `ID=fedora` for package-manager compatibility.
+- Include KDialog, Anaconda GUI, and Plymouth spinner dependencies; exclude Fedora background payloads from the live image.
+- Add regression checks for the desktop scripts, launcher assets, required packages, and wallpaper/splash integration. The ISO build workflow now watches `build/core/desktop/**`.
+
+QEMU diagnostics were also improved: the TTY login detector accepts the Redro MOTD as evidence of successful PAM login when OCR misreads the shell prompt, then runs a read-only identity probe and captures SDDM state, journal, session files, failed units, and wallpaper utility availability. Keypress spacing and per-command capture delays were increased to reduce OCR/input loss.
+
+CI state at handoff:
+- Build run `50039341997` started on the initial desktop integration commit `84c01a719d22ea8f59ab68de9e68aa5d4e9a377d`; it was still running when this note was written. It includes the Redro Welcome/installer/wallpaper/splash changes but predates the final icon overlay and test refinements.
+- A build for the latest source commit `c3dd1c465e879d06ec287ed76ddf768b13c84055` is queued as run `50039805910`.
+- QEMU run `50038294871` is still reported in progress while testing the previous verified ISO 49. It was started before the final SDDM diagnostic-command and keyboard-delay refinements. Main-branch QEMU run `50038652939` is queued to use the newer test script.
+- No new ISO from these changes has completed size validation, and no new live boot or installer test has passed yet.
+
+Do not mark branding, desktop boot, installer, installed-system security, or release gates as passed until the latest build artifact is booted in BIOS and UEFI and Anaconda is tested only against a fresh disposable VM disk. If the Plymouth initramfs rebuild, package resolution, or strict ISO size check fails, fix the exact logged cause before proceeding.
+
+
+## Consolidated implementation-first workflow — 2026-12-17
+
+Owner clarified the release workflow: **complete all source implementation and static verification first; build the ISO only once the full implementation is ready.** Do not launch an ISO build after individual commits or small fixes.
+
+Workflow changes now committed:
+- `.github/workflows/build-core-iso.yml` is manual-only (`workflow_dispatch`); pushes no longer start an ISO build.
+- `.github/workflows/test-core-iso-qemu.yml` is manual-only and requires explicit source run ID, source commit, artifact name, exact ISO byte size, and SHA-256. Removed stale Run #49 defaults.
+- `build/core/qemu-live-boot-smoke.py` now requires explicit `--expected-size` and `--expected-sha256`; removed the stale hard-coded ISO identity.
+- QEMU smoke-test unit coverage checks that exact artifact identity is mandatory.
+- The package-profile regression test now verifies all four approved image assets exist in the repository and that Kickstart references the Redro logo and all three wallpapers.
+- `assets/images/README.md` now inventories the actual logo and wallpaper files rather than claiming the folder is empty.
+
+Relevant commits after the earlier desktop fixes:
+- `3e99693460c98bff316290ee49ada5a6db0f2658`: make Core ISO builds manual-only.
+- `abcdfa1541b7b6356c90ab9a5f88852500415e64`: document the actual Redro image assets.
+- `3b1bceb8e39dc297a9796eeac00d3d6cad88bbf2`: test image asset presence and Kickstart references.
+- `8567671f6ab3fc977b77ef70a47819d3b6c54c14`: make QEMU validation manual-only and require explicit artifact metadata.
+- `e561bc504cf104dadc2378916fd02c00220dba1a`: require explicit ISO size and checksum in the QEMU runner.
+- `b3c2378fad8c196a37ff7f762e6ff1112182825b`: remove stale Run #48 wording.
+- `6f5fc1085adc71d36ac688b4965c2fa33b85cfb7`: test explicit artifact identity requirements.
+
+One older ISO build, Run #77 / ID `50095415986`, was already running from commit `b01eb6ec286f5d9ac8ee8cf75683443c5b90f01b` before the manual-only policy was committed. It is not the final consolidated build and must not be used as evidence for the latest source head. No further ISO build should be dispatched until all implementation and static checks are complete.
+
+Next engineering work (source/static checks only):
+1. Review Kickstart's live-user, SDDM autologin, empty live password, and passwordless sudo boundary; prove these settings cannot persist into an installed system using disposable VM testing after the final build.
+2. Finish SDDM/login-screen identity, Plasma launcher branding, theme consistency, and terminal system-information presentation.
+3. Review every wallpaper/logo asset and verify the actual desktop config, icon theme inheritance, Plymouth watermark and initramfs integration.
+4. Audit installer launch path and Anaconda user/storage behavior; never test destructive storage against a real disk.
+5. Review package dependencies, firmware, locale, accessibility, network/audio, and upstream Fedora security updates.
+6. Complete regression tests, shell/Python syntax checks, Kickstart validation, workflow YAML validation, documentation and security review.
+7. Only when all source work is ready, manually dispatch one consolidated ISO build. Then use that exact artifact's run ID, commit, name, byte size and SHA-256 for BIOS/UEFI QEMU tests.
+
+Do not publish a release or claim live-session/installer/security success until the corresponding evidence exists.
+
+
+## Further Core implementation and build diagnosis — 2026-12-17
+
+The previously running Run #77 / ID `50095415986` has completed with failure. It used the older source commit `b01eb6ec286f5d9ac8ee8cf75683443c5b90f01b`. Its package-profile, ISO-validator and target-RPM inventory regression tests passed, but Anaconda failed before image composition because the Kickstart excluded two Fedora packages required by the desktop dependency graph:
+- `sddm -> desktop-backgrounds-compat -> f45-backgrounds-base`
+- `plasma-workspace -> kde-settings-plasma -> system-backgrounds-kde -> desktop-backgrounds-kde -> f45-backgrounds-kde`
+
+The two explicit Kickstart exclusions were removed. The target package validator now requires `f45-backgrounds-base` and `f45-backgrounds-kde`, and the package-profile regression test rejects reintroducing those exclusions. Keep Redro wallpapers as the configured default; these Fedora packages are dependency requirements, not a reason to use Fedora branding or Fedora's default wallpaper.
+
+Additional source implementation:
+- Added native `Redro Control Center` launcher to open KDE System Settings.
+- Added native `Redro Update Center` launcher to open KDE Discover's update mode, using Fedora's official update backend.
+- Added application-menu desktop entries using the Redro logo, installed by Kickstart.
+- Added regression checks for wrapper syntax, required files, menu entries, launch targets, and the `plasma-systemsettings` dependency.
+- Added `LOGO=redro-logo` to os-release metadata while preserving Fedora's `ID=fedora` for native package-manager compatibility.
+- Expanded the package-profile test to check all approved Redro assets, all three wallpaper references, Plymouth watermark path, and Redro OS identity.
+
+Recent commits:
+- `a605fbf23e9de30b764220e6869b60a09eb80797`: restore required Fedora background dependency packages in Kickstart.
+- `021360c15f177e26e4c6990d04b31cf329b3e7c8`: prevent background dependency exclusions through regression test.
+- `bd91914190a6b5c1cece4a7fc3590eac2c489742`: require both Fedora background dependency RPMs in target inventory.
+- `9e437648b559c27bd0ab16653605f4c7c963a811`: add Redro Control Center and Update Center wrappers/desktop entries.
+- `57a8064c725679a2861d47786a156708cc80bd6a`: install the native Redro utility launchers in the live image.
+- `eff2e5e485e77d0a25be7c3bc5275f6fed2e48ae`: extend regression coverage for both utilities.
+- `bd503f4d308ede7c14b4a5775d7a3865f5959119`: set Redro logo in os-release metadata.
+- `faa5eac3f2e1256ff01c55a740608b4cfd21b956`: assert Redro os-release logo identity.
+- `e26ce9182f80795fce899a9110606c3a907e8bb2`: validate desktop entry labels and launch targets.
+- `fd732426978c65f5c3263248aee2420ccab364fe`: document the native Redro utility requirements.
+
+No ISO build was started for these corrections. The build workflow remains manual-only, and the QEMU workflow requires explicit final artifact metadata. The next build must wait until the entire source implementation and static verification are complete.
+
+
+## Documentation completion pass — 2026-12-17
+
+Added and linked the Core engineering/user documentation:
+- `docs/BUILDING.md`: Fedora 45/Lorax build architecture, manual-only consolidated build policy, outputs and limits.
+- `docs/TESTING.md`: static, image-structure, BIOS/UEFI, desktop, installer and security test matrix.
+- `docs/INSTALLATION.md`: cautious experimental installation guidance and explicit unverified status.
+- `docs/SECURITY.md`: Fedora upstream updates, SELinux/firewalld, live-user boundaries and open installed-system security gate.
+- `CHANGELOG.md`: unreleased source-level improvements and validation caveat.
+- Root `README.md` links the architecture, requirements, build, testing, installation, security, size and artwork documents.
+
+Only two workflows exist in `.github/workflows/`: the ISO build and QEMU validation workflows. Both are now manual-only. No workflow was dispatched for the documentation or source updates.
+
+Current latest source commit at this note: `716f65840989afa1933ec2b2c2fcc256ea08bc33`. The branch is still implementation-only. Do not start the consolidated build until source review and static validation are complete.

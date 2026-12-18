@@ -1,0 +1,20 @@
+@define-color theme_bg_color #f2f2f2;
+@define-color theme_fg_color #202124;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #202124;
+@define-color theme_selected_bg_color #b51f2b;
+@define-color theme_selected_fg_color #ffffff;
+@define-color accent_color #b51f2b;
+@define-color accent_bg_color #b51f2b;
+@define-color accent_fg_color #ffffff;
+@define-color headerbar_bg_color #ffffff;
+@define-color headerbar_fg_color #202124;
+@define-color window_bg_color #f2f2f2;
+@define-color window_fg_color #202124;
+window, .background { background-color: #f2f2f2; color: #202124; }
+headerbar, .titlebar { background-color: #ffffff; color: #202124; }
+button { background-image: none; background-color: #e7e7e7; color: #202124; border: 1px solid #c8c8c8; border-radius: 4px; }
+button:hover { background-color: #dddddd; }
+button:checked, button:active { background-color: #b51f2b; color: #ffffff; }
+entry, textview, spinbutton { background-color: #ffffff; color: #202124; border: 1px solid #c8c8c8; }
+selection { background-color: #b51f2b; color: #ffffff; }

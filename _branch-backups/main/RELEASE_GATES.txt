@@ -1,0 +1,48 @@
+REDRO OS RELEASE GATES
+
+A generated ISO is an engineering artifact, not automatically a release.
+
+GATE 1 — BUILD REPRODUCIBILITY
+- Build completes from a recorded commit in a clean Fedora 45 build environment.
+- Build logs and tool versions are retained.
+- No unexplained non-zero exit status.
+
+GATE 2 — SIZE AND INTEGRITY
+- Exact ISO size is strictly below 2,000,000,000 bytes.
+- SHA-256 checksum is recorded.
+- ISO filesystem can be inspected.
+- Kernel and initramfs are present.
+- UEFI BOOTX64.EFI and required shim/GRUB files are present.
+- Legacy BIOS boot files are present if BIOS boot is claimed.
+- ISO artifact is uploaded only after all required automated checks pass.
+
+GATE 3 — VIRTUAL MACHINE BOOT
+- UEFI boot succeeds in a disposable VM.
+- Legacy BIOS boot succeeds if supported.
+- KDE desktop loads and remains usable.
+- Display, keyboard, mouse, audio, network, browser, file manager, terminal, settings, and core apps are checked.
+- No critical boot, graphics, or service failures.
+
+GATE 4 — INSTALLER SAFETY
+- Run the installer only against a newly created disposable virtual disk.
+- Confirm the installer identifies the intended virtual target.
+- Inspect the storage summary before applying changes.
+- Confirm no other disk is modified.
+- Installation completes without manual repair.
+
+GATE 5 — INSTALLED SYSTEM SECURITY
+- A permanent user is created through a safe, understandable flow.
+- User password and sudo policy are correct.
+- Live-session empty password, SDDM autologin, and passwordless sudo do not leak into the installed system.
+- SELinux remains enforcing.
+- Firewall remains enabled.
+- Updates work through supported Fedora mechanisms.
+- Reboot succeeds and the system remains usable.
+
+GATE 6 — RELEASE METADATA
+- Edition and base version are correct.
+- Build commit, build date, package manifest, exact size, SHA-256, and test evidence are published.
+- Known limitations and unsupported hardware are stated honestly.
+- Third-party licenses, trademarks, and artwork attribution are reviewed.
+
+Do not mark a gate passed without evidence. If a VM environment is unavailable, state that explicitly and keep VM validation as an open release blocker.

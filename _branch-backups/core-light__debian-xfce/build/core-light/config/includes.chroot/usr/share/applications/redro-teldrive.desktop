@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Teldrive
+GenericName=Telegram Cloud Storage
+Comment=Open your Teldrive cloud storage
+Exec=/usr/local/bin/redro-teldrive
+Icon=folder-cloud
+Terminal=false
+Categories=Network;FileTransfer;
+StartupNotify=true

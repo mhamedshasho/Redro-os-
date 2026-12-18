@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Welcome to Redro OS
+GenericName=Redro OS Welcome
+Comment=Learn about Redro OS and start installation
+Exec=/usr/local/bin/redro-welcome
+Icon=redro-logo
+Terminal=false
+Categories=System;
+StartupNotify=true

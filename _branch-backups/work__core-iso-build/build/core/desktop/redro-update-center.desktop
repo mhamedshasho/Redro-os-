@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Update Center
+GenericName=Software Updates
+Comment=Check and install Fedora security and software updates
+Exec=/usr/local/bin/redro-update-center
+TryExec=/usr/local/bin/redro-update-center
+Icon=redro-logo
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

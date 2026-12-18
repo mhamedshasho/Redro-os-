@@ -1,0 +1,55 @@
+name: Build Redro OS Core ISO
+
+on:
+  push:
+    branches:
+      - core/fedora-kde
+    paths:
+      - ".github/workflows/build-core-iso.yml"
+      - "build/core/**"
+      - "assets/images/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redro-core-iso
+  cancel-in-progress: false
+
+jobs:
+  build-core-iso:
+    name: Build Fedora KDE live ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Prepare build storage
+        run: |
+          set -euxo pipefail
+          df -h
+          sudo apt-get update
+          sudo apt-get install -y podman
+          mkdir -p "${RUNNER_TEMP}/redro-results"
+
+      - name: Build Fedora live image
+        run: |
+          set -euxo pipefail
+          sudo podman run --privileged --rm \
+            --security-opt label=disable \
+            -v "${GITHUB_WORKSPACE}:/workspace:ro" \
+            -v "${RUNNER_TEMP}/redro-results:/results:Z" \
+            fedora:45 \
+            bash /workspace/build/core/build-iso.sh
+
+      - name: Publish ISO and build report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redro-os-core-iso-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/redro-results/**
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+install -d -m 0755 /usr/local/share/redro
+cat > /usr/local/share/redro/neofetch-logo.txt <<'EOF'
+  ____  _____ ____  ____   ___
+ |  _ \\| ____|  _ \\|  _ \\ / _ \\
+ | |_) |  _| | | | | |_) | | | |
+ |  _ <| |___| |_| |  _ <| |_| |
+ |_| \\_\\_____|____/|_| \\_\\___/
+              OS
+EOF
+cat > /etc/profile.d/redro-neofetch.sh <<'EOF'
+if [ -n "${BASH_VERSION:-}" ] && [ -t 1 ] && command -v fastfetch >/dev/null 2>&1; then
+  fastfetch --logo-type file --logo /usr/local/share/redro/neofetch-logo.txt
+fi
+EOF
+chmod 0644 /etc/profile.d/redro-neofetch.sh
+
+systemctl enable zramswap.service >/dev/null 2>&1 || true

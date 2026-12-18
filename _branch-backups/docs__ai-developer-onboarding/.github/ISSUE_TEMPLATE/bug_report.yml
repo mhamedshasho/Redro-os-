@@ -1,0 +1,73 @@
+name: Bug report
+description: Report a reproducible Redro OS problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Search existing issues first. Never attach passwords, tokens, private keys, or personal files."
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition or area
+      options:
+        - Redro OS Core (Fedora KDE)
+        - Redro OS Core Light (Debian XFCE)
+        - Build system / CI
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: ISO, build number, or commit
+      placeholder: "ISO filename, Actions run URL, or commit SHA"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Test environment
+      options:
+        - Physical hardware
+        - Virtual machine
+        - GitHub Actions
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware or VM configuration
+      description: Include CPU, RAM, graphics, disk, hypervisor, and firmware mode when relevant.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Remove secrets, tokens, usernames, and private information before attaching.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I have not included passwords, tokens, private keys, or personal data.
+          required: true

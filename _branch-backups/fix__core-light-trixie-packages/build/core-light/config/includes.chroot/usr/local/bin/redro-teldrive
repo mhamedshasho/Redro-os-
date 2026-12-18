@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/redro/teldrive-url"
+DEFAULT_URL="http://127.0.0.1:8080"
+SETUP_URL="https://tgdrive.github.io/teldrive/getting-started/quick-start/"
+
+if [[ -f "$CONFIG_FILE" ]]; then
+    URL="$(head -n 1 "$CONFIG_FILE" | tr -d '\r')"
+else
+    URL="$DEFAULT_URL"
+fi
+
+if [[ ! "$URL" =~ ^https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?(/[A-Za-z0-9._~:/?#@!$&'()*+,;=%-]*)?$ ]]; then
+    printf '%s\n' "Invalid Teldrive URL in $CONFIG_FILE" >&2
+    exit 1
+fi
+
+if [[ "$URL" == "$DEFAULT_URL" ]] && ! curl --silent --fail --max-time 2 "$URL" >/dev/null; then
+    xdg-open "$SETUP_URL"
+else
+    xdg-open "$URL"
+fi

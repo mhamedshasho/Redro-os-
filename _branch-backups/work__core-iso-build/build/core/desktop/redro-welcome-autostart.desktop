@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Redro OS Welcome
+Comment=Show the Redro OS first-run welcome
+Exec=/usr/local/bin/redro-welcome
+Icon=redro-logo
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
