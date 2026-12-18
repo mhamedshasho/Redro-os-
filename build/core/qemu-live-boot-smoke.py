@@ -20,6 +20,23 @@ from pathlib import Path
 from typing import Any, Callable
 
 BOOT_CHECKPOINT_SECONDS = (15, 60, 180, 300, 540)
+# Seconds a TTY command is given to finish drawing before its screenshot.
+CONSOLE_COMMAND_SETTLE_SECONDS = 5
+# Read-only commands run on the live TTY after the identity probe.
+TTY_DIAGNOSTIC_COMMANDS = (
+    "systemctl status sddm.service --no-pager -l",
+    "journalctl -b -u sddm.service --no-pager -n 25",
+    "ls /usr/share/xsessions",
+    "ls /usr/share/wayland-sessions",
+    "ls /usr/share/sddm/themes",
+    "rpm -q sddm sddm-breeze plasma-workspace plasma-workspace-x11 kwin-x11 kwin-wayland",
+    "loginctl list-sessions",
+    "systemctl list-units --failed",
+    "journalctl -b -p err --no-pager -n 25",
+    "cat /etc/sddm.conf.d/redro-autologin.conf",
+    "ls -l /usr/share/backgrounds/redro",
+    "command -v plasma-apply-wallpaperimage",
+)
 
 
 class QMPClient:
@@ -265,7 +282,7 @@ def run_console_diagnostic(
     send_key(qmp, "ctrl+l")
     send_console_text(qmp, command)
     send_key(qmp, "ret")
-    time.sleep(5)
+    time.sleep(CONSOLE_COMMAND_SETTLE_SECONDS)
     basename = screenshot_name or f"command-{index:02d}"
     screenshot = diagnostic_dir / f"{basename}.ppm"
     text = capture_console_text(qmp, tesseract, screenshot)
@@ -364,22 +381,8 @@ def collect_tty_diagnostics(
     report["verified_live_user"] = report["login_user"] if shell_ready else None
     report["identity_probe_passed"] = shell_ready
 
-    commands = [
-        "systemctl status sddm.service --no-pager -l",
-        "journalctl -b -u sddm.service --no-pager -n 25",
-        "ls /usr/share/xsessions",
-        "ls /usr/share/wayland-sessions",
-        "ls /usr/share/sddm/themes",
-        "rpm -q sddm sddm-breeze plasma-workspace plasma-workspace-x11 kwin-x11 kwin-wayland",
-        "loginctl list-sessions",
-        "systemctl list-units --failed",
-        "journalctl -b -p err --no-pager -n 25",
-        "cat /etc/sddm.conf.d/redro-autologin.conf",
-        "ls -l /usr/share/backgrounds/redro",
-        "command -v plasma-apply-wallpaperimage",
-    ]
     results: list[dict[str, str]] = []
-    for index, command in enumerate(commands, start=1):
+    for index, command in enumerate(TTY_DIAGNOSTIC_COMMANDS, start=1):
         results.append(
             run_console_diagnostic(qmp, tesseract, diagnostic_dir, index, command)
         )

@@ -280,7 +280,7 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
             "tesseract",
             diagnostic_dir / "command-02.ppm",
         )
-        sleep.assert_called_once_with(3)
+        sleep.assert_called_once_with(QEMU_TEST.CONSOLE_COMMAND_SETTLE_SECONDS)
         self.assertEqual(result["ocr_text"], "active")
 
     def test_tty_diagnostics_use_motd_when_ocr_misreads_shell_prompt(self) -> None:
@@ -298,7 +298,7 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
         ]
         diagnostic_results.extend(
             {"command": f"probe-{index}", "ocr_text": "ok", "screenshot": f"{index}.png"}
-            for index in range(20)
+            for index in range(len(QEMU_TEST.TTY_DIAGNOSTIC_COMMANDS))
         )
         with (
             patch.object(QEMU_TEST, "wait_for_console_condition", side_effect=states),
@@ -312,7 +312,9 @@ class ConsoleDiagnosticInputTests(unittest.TestCase):
         self.assertTrue(report["authenticated_live_session"])
         self.assertTrue(report["identity_probe_passed"])
         self.assertEqual(report["verified_live_user"], "redro")
-        self.assertEqual(run_diagnostic.call_count, 21)
+        self.assertEqual(
+            run_diagnostic.call_count, 1 + len(QEMU_TEST.TTY_DIAGNOSTIC_COMMANDS)
+        )
         send_text.assert_called_once_with(fake_qmp, "redro")
 
     def test_tty_diagnostics_do_not_type_username_before_login_prompt(self) -> None:
