@@ -1,0 +1,38 @@
+name: Redro Core Package Profile Tests
+
+on:
+  push:
+    branches:
+      - fix/fedora45-kde-background-deps
+  pull_request:
+    branches:
+      - work/core-iso-build
+    paths:
+      - "build/core/redro-core.ks"
+      - "build/core/tests/test-package-profile.sh"
+      - "assets/images/**"
+      - ".github/workflows/core-profile-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: redro-core-profile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-profile:
+    name: Validate Fedora Core package profile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Validate shell syntax
+        run: |
+          set -euo pipefail
+          bash -n build/core/tests/test-package-profile.sh
+          bash -n build/core/desktop/*.sh
+      - name: Run package profile regression tests
+        run: bash build/core/tests/test-package-profile.sh build/core/redro-core.ks
+      - name: Check patch whitespace
+        run: git diff --check HEAD~1..HEAD
