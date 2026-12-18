@@ -27,6 +27,7 @@ espeak-ng
 plasma-desktop
 plasma-workspace
 kde-settings-plasma
+system-backgrounds-kde
 desktop-backgrounds-compat
 desktop-backgrounds-kde
 f45-backgrounds-base
