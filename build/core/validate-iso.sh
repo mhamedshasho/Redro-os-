@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ISO="${1:?Usage: validate-iso.sh ISO_PATH [REPORT_DIR]}"
 REPORT_DIR="${2:-$(dirname -- "$ISO")}"
-MAX_BYTES="${REDRO_MAX_ISO_BYTES:-2000000000}"
+MAX_BYTES="${REDRO_MAX_ISO_BYTES:-1700000000}"
 REPORT="$REPORT_DIR/ISO-VALIDATION.txt"
 FILE_LIST="$REPORT_DIR/iso-file-list.txt"
 ELTORITO_REPORT="$REPORT_DIR/iso-eltorito-report.txt"
