@@ -30,7 +30,9 @@ These settings provide ongoing security updates after installation; they do not 
 
 ## Build and artifacts
 
-Run the **Build Redro OS Core Light ISO** GitHub Actions workflow on branch `core-light/debian-xfce`. A successful run uploads the ISO, SHA-256 checksum, and build report as a 14-day workflow artifact.
+Run the **Build Redro OS Core Light ISO** GitHub Actions workflow on branch `core-light/debian-xfce` or the active repair branch. The workflow runs package-profile and shell checks before building. A successful run uploads the ISO, SHA-256 checksum, and build report as a 14-day workflow artifact.
+
+See [Core Light build failure notes](CORE_LIGHT_BUILD_FAILURES.md) for the previous package-resolution failure and the current repair validation state.
 
 A successful build alone does not establish hardware compatibility. Test BIOS/UEFI boot, installer, networking, audio, graphics, storage, and package updates before publishing a stable release.
 
