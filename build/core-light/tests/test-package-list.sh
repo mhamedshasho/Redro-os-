@@ -17,7 +17,11 @@ grep -Fxq 'fastfetch' "$PACKAGE_LIST" || {
   echo 'Debian Trixie Core Light must use the available fastfetch package.' >&2
   exit 1
 }
-for unavailable in neofetch live-installer; do
+grep -Fxq 'live-config-systemd' "$PACKAGE_LIST" || {
+  echo 'Core Light package list must select the systemd live-config backend.' >&2
+  exit 1
+}
+for unavailable in neofetch live-installer live-config-sysvinit sysvinit-core; do
   if grep -Fxq "$unavailable" "$PACKAGE_LIST"; then
     echo "Core Light package list contains unavailable/unsupported package: $unavailable" >&2
     exit 1
