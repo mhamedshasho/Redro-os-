@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Redro Update Center
+Comment=Check and install full Arch Linux system updates
+Exec=/usr/lib/redro/redro-update-center
+Icon=system-software-update
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true
