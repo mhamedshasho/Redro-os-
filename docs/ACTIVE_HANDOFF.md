@@ -42,7 +42,7 @@ Do not include package caches or unrelated large build outputs. Do not include c
 
 ## Version and update integration
 
-The repository now defines two distinct update layers. Installed Arch packages receive security and normal updates from official Arch repositories through full system upgrades (`pacman -Syu`). Redro release identity is recorded separately in `/etc/redro-release`; `build/archiso/core/scripts/generate-release-metadata.sh` generates that file from the selected Redro version, channel, and source commit. The generator and package-manifest tests pass locally. A signed Redro package repository and validated Discover/PackageKit integration do not exist yet; do not claim those are connected. See `docs/UPDATE_POLICY.md`.
+The repository now defines two distinct update layers. Installed Arch packages receive security and normal updates from official Arch repositories through full system upgrades (`pacman -Syu`). Redro release identity is recorded separately in `/etc/redro-release`; `build/archiso/core/scripts/generate-release-metadata.sh` generates that file from the selected Redro version, channel, and source commit. The terminal Update Center fallback reads that identity and launches the full upgrade command. Release metadata, package-manifest, and updater source tests pass locally. These files are not yet wired into the incomplete Archiso profile. A signed Redro package repository and validated Discover/PackageKit integration do not exist yet; do not claim those are connected. See `docs/UPDATE_POLICY.md`.
 
 ## Current known build configuration
 
