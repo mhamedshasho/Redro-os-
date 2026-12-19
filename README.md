@@ -56,6 +56,7 @@ Test experimental ISOs only in disposable virtual machines. Installer tests must
 
 ## Documentation
 
+- [Active engineering handoff](docs/ACTIVE_HANDOFF.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Build guide](docs/BUILDING.md)
 - [Testing and acceptance gates](docs/TESTING.md)
