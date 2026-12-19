@@ -1,96 +1,18 @@
-name: Build Redro OS Core ISO
+name: "PAUSED — Fedora Core ISO (Archiso is active)"
 
-# ISO builds are manual-only. Finish the full source implementation and static
-# validation before dispatching one consolidated build.
+# Fedora is not the active Redro OS Core target. Keep this workflow inert
+# until the project owner explicitly resumes Fedora development.
 on:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: redro-core-iso-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  build-core-iso:
-    name: Build Fedora KDE live ISO
+  paused:
+    name: Fedora build paused
+    if: ${{ false }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Prepare build storage and context
-        run: |
-          set -euxo pipefail
-          df -h
-          sudo apt-get update
-          sudo apt-get install -y podman
-          mkdir -p "${RUNNER_TEMP}/redro-results"
-          {
-            echo "GITHUB_REPOSITORY=$GITHUB_REPOSITORY"
-            echo "GITHUB_REF=$GITHUB_REF"
-            echo "GITHUB_SHA=$GITHUB_SHA"
-            echo "GITHUB_RUN_ID=$GITHUB_RUN_ID"
-            echo "GITHUB_RUN_NUMBER=$GITHUB_RUN_NUMBER"
-            echo "GITHUB_RUN_ATTEMPT=$GITHUB_RUN_ATTEMPT"
-            echo "RUNNER_OS=$RUNNER_OS"
-            echo "RUNNER_ARCH=$RUNNER_ARCH"
-            echo "FEDORA_IMAGE=fedora:45"
-          } > "${RUNNER_TEMP}/redro-results/build-context.txt"
-
-      - name: Build Fedora live image
-        run: |
-          set -euxo pipefail
-          sudo podman run --privileged --rm \
-            --security-opt label=disable \
-            -v "${GITHUB_WORKSPACE}:/workspace:ro" \
-            -v "${RUNNER_TEMP}/redro-results:/results:Z" \
-            fedora:45 \
-            bash /workspace/build/core/build-iso.sh
-
-      - name: Publish verified ISO and build report
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: redro-os-core-iso-${{ github.run_number }}
-          path: |
-            ${{ runner.temp }}/redro-results/iso-output/*.iso
-            ${{ runner.temp }}/redro-results/iso-output/BUILD-REPORT.txt
-            ${{ runner.temp }}/redro-results/iso-output/ISO-VALIDATION.txt
-            ${{ runner.temp }}/redro-results/iso-output/iso-file-list.txt
-            ${{ runner.temp }}/redro-results/iso-output/iso-eltorito-report.txt
-            ${{ runner.temp }}/redro-results/target-package-manifest.txt
-            ${{ runner.temp }}/redro-results/target-package-sizes.tsv
-            ${{ runner.temp }}/redro-results/target-package-names.txt
-            ${{ runner.temp }}/redro-results/target-package-size-summary.txt
-            ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
-            ${{ runner.temp }}/redro-results/target-squashfs-superblock.txt
-            ${{ runner.temp }}/redro-results/build-host-package-manifest.txt
-            ${{ runner.temp }}/redro-results/build-context.txt
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish build diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: redro-os-core-diagnostics-${{ github.run_number }}
-          path: |
-            ${{ runner.temp }}/redro-results/build-context.txt
-            ${{ runner.temp }}/redro-results/redro-core-build.log
-            ${{ runner.temp }}/redro-results/livemedia-creator.log
-            ${{ runner.temp }}/redro-results/*.log
-            ${{ runner.temp }}/redro-results/build-host-package-manifest.txt
-            ${{ runner.temp }}/redro-results/target-package-manifest.txt
-            ${{ runner.temp }}/redro-results/target-package-sizes.tsv
-            ${{ runner.temp }}/redro-results/target-package-names.txt
-            ${{ runner.temp }}/redro-results/target-package-size-summary.txt
-            ${{ runner.temp }}/redro-results/target-package-inventory-report.txt
-            ${{ runner.temp }}/redro-results/target-squashfs-superblock.txt
-            ${{ runner.temp }}/redro-results/iso-output/BUILD-REPORT.txt
-            ${{ runner.temp }}/redro-results/iso-output/ISO-VALIDATION.txt
-            ${{ runner.temp }}/redro-results/iso-output/iso-*.txt
-          if-no-files-found: warn
-          retention-days: 14
+      - name: Explain pause
+        run: echo "Fedora Core builds are paused. The active target is Arch Linux + KDE Plasma using Archiso."
