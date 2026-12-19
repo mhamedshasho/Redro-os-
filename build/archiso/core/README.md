@@ -22,8 +22,8 @@ Run:
 
 ```bash
 bash -n scripts/generate-release-metadata.sh tests/*.sh
-tests/test-release-metadata.sh
-tests/test-package-manifest.sh
+bash tests/test-release-metadata.sh
+bash tests/test-package-manifest.sh
 ```
 
 These tests validate source files only; they do not build or boot an ISO.
