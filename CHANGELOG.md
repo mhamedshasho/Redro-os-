@@ -1,14 +1,14 @@
 # Changelog
 
-## Unreleased — Redro OS Core
+## Unreleased — Core build direction
 
-- Added Redro-branded first-login Welcome dialog and Anaconda installer launchers.
-- Added Redro Control Center launcher for KDE System Settings.
-- Added Redro Update Center launcher for KDE Discover's update view.
-- Added three approved Redro wallpapers and configured the first as the default.
-- Added Redro icon-theme overrides, color scheme, terminal identity, Plymouth watermark, and os-release logo metadata.
-- Made ISO and QEMU workflows manual-only so the full source implementation can be completed before one consolidated build.
-- Added regression coverage for artwork presence, desktop launchers, package dependencies, and explicit QEMU artifact identity.
-- Corrected Fedora desktop dependency exclusions discovered by Anaconda package resolution.
+- Set Redro OS Core's active target to Arch Linux + KDE Plasma using Archiso.
+- Set the running KDE desktop in the build VM as the source-of-truth reference for the ISO.
+- Paused the Fedora 45 + KDE Kickstart/Lorax implementation; retained its files for historical reference.
+- Documented the current Archiso profile location and the requirement to synchronize the complete profile into Git.
+- Documented the existing XZ compression configuration and the supported `mksquashfs -processors 4` profile option for the four-processor build VM.
+- No ISO build was started by this documentation update.
 
-This is source-level progress only. No ISO built from the latest source head has passed validation. Desktop, installer, security, and installed-system checks remain pending.
+## Historical Fedora experiment
+
+Earlier Fedora 45 + KDE work, artifacts, and test reports are retained in repository history and existing files. They are not the active Core direction. Do not treat their build results as validation of the Archiso edition.
