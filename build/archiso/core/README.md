@@ -14,7 +14,9 @@ Use `scripts/generate-release-metadata.sh ROOTFS VERSION CHANNEL COMMIT` to gene
 
 ## Updates
 
-Installed systems follow official Arch repositories using full system upgrades (`pacman -Syu`). Redro-specific package updates will use a dedicated signed repository only after its packages, signing key, metadata, and hosting are ready. See [the update policy](../../../docs/UPDATE_POLICY.md).
+The initial Redro Update Center fallback is `desktop/redro-update-center.sh`. It reads the installed `/etc/redro-release` identity and opens Konsole to run a full `sudo pacman -Syu` transaction against the configured Arch repositories. Install it as `/usr/lib/redro/redro-update-center` with mode `0755`, and install the desktop entry under `/usr/share/applications/`. It is source-tested but is not yet wired into the incomplete Archiso profile.
+
+Redro-specific package updates will use a dedicated signed repository only after its packages, signing key, metadata, and hosting are ready. See [the update policy](../../../docs/UPDATE_POLICY.md).
 
 ## Validation
 
@@ -24,6 +26,7 @@ Run:
 bash -n scripts/generate-release-metadata.sh tests/*.sh
 bash tests/test-release-metadata.sh
 bash tests/test-package-manifest.sh
+bash tests/test-update-center.sh
 ```
 
 These tests validate source files only; they do not build or boot an ISO.
