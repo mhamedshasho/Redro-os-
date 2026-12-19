@@ -47,7 +47,7 @@ The Update Center must distinguish:
 
 For Arch packages, request a full transaction through the native package manager/backend, use supported privilege escalation, and display the real transaction result. Never run partial upgrades, bypass signature checks, or overwrite user themes, wallpapers, panel layout, or personal files.
 
-KDE Discover/PackageKit is not yet validated for this exact Arch profile. Do not claim integration is complete until the required Arch backend packages are included and a VM test proves that Discover can refresh metadata, apply a full upgrade, and report errors. A terminal fallback using `pacman -Syu` is acceptable during development.
+KDE Discover/PackageKit is not yet validated for this exact Arch profile. Do not claim integration is complete until the required Arch backend packages are included and a VM test proves that Discover can refresh metadata, apply a full upgrade, and report errors. A terminal fallback is implemented at `build/archiso/core/desktop/redro-update-center.sh`. It reads the installed Redro release identity and opens Konsole to run `sudo pacman -Syu`. It is source-tested, but has not yet been installed into an ISO or exercised against a live package transaction.
 
 ## Build identity generation
 
@@ -60,5 +60,6 @@ Allowed channels: `development`, `testing`, `beta`, and `stable`.
 - VM inventory confirms Arch Linux, KDE Plasma 6.8.4, Wayland, pacman 7.1, and Archiso 92.
 - Release metadata generator and regression test are committed.
 - Arch official repository update policy is defined, but the complete profile has not yet been synchronized and the generator is not wired into an ISO workflow.
+- The terminal Update Center fallback and release metadata generator are implemented and source-tested; neither is yet wired into the incomplete Archiso profile.
 - The signed Redro package repository, key bootstrap, and verified Discover/PackageKit integration do not exist yet.
 - No update transaction has been tested on an installed Redro ISO. Keep these gates open until a disposable VM test succeeds.
