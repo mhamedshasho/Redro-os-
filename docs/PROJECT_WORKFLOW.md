@@ -35,13 +35,13 @@ Assistants may inspect, plan, implement, test, document, and review project chan
 | Area | Purpose |
 |---|---|
 | `main` | Canonical documentation, approved project state, and the source branch for the public website. |
-| `work/core-iso-build` | Active Fedora KDE Core build and diagnostic work. |
-| `core/fedora-kde` | Focused Core edition development. |
-| `core-light/debian-xfce` | Separate Debian XFCE Core Light development. |
+| `work/core-iso-build` | Active Arch-based Core build and diagnostic work (verify actual branch contents before changing build scripts). |
+| `core/arch-kde` | Suggested focused Core KDE development branch name; create only if needed. |
+| `core-light/arch-xfce` | Suggested separate Arch XFCE Core Light development branch name; create only if needed. |
 | `fix/*` | Narrow bug fixes and diagnostics. |
 | `docs/*` | Documentation and website-only work. |
 
-Do not merge an experimental branch into `main` merely because it builds. First reconcile it with the current architecture and acceptance gates. Keep Fedora and Debian package definitions, build scripts, repositories, and artifacts separate.
+Do not merge an experimental branch into `main` merely because it builds. First reconcile it with the current architecture and acceptance gates. Both editions use Arch Linux. Keep their package manifests, build profiles, desktop configurations, and artifacts separate; do not introduce Fedora or Debian package repositories or package managers.
 
 For a new task:
 1. Start from the correct current branch and inspect its status.
@@ -69,19 +69,19 @@ A documentation-only change should not trigger a full ISO build. Website deploym
 
 | Edition | Base | Desktop | Update source | Status |
 |---|---|---|---|---|
-| Redro OS Core | Fedora Linux 45 | KDE Plasma | Official Fedora repositories | Active engineering; ISO 57 is experimental. |
-| Redro OS Core Light | Debian GNU/Linux | XFCE | Official Debian repositories | Separate planned/development track; not a validated release. |
+| Redro OS Core | Arch Linux | KDE Plasma | Official Arch Linux repositories via pacman | Current main edition; verify current ISO before release. |
+| Redro OS Core Light | Arch Linux | XFCE | Official Arch Linux repositories via pacman | Separate lightweight edition; must be validated independently. |
 
-Never mix Fedora and Debian package repositories or package managers. Keep upstream security updates enabled and preserve signature verification.
+Both editions use Arch Linux and pacman. Do not mix in Fedora or Debian repositories/package managers. Keep official repository signatures and keyring verification enabled; update the system coherently using supported Arch practices.
 
 ### Image size budgets
 - Core: strictly below 2,000,000,000 bytes (decimal 2 GB).
-- Core Light: target below 1.5 GB, subject to retaining a usable desktop, installer, firmware, drivers, accessibility, and security support.
+- Core Light: target below 1.5 GB, subject to retaining a usable XFCE desktop, Arch installation/live tooling, firmware, drivers, accessibility, and security support.
 - Measure the final ISO in bytes. Do not remove essential components or weaken security just to satisfy a size target.
 
 ## 5. Updates and ISO release cadence
 
-- Normal system security and bug-fix updates should continue through the official Fedora or Debian repositories for the relevant edition.
+- Normal security and bug-fix updates should continue through the official Arch Linux repositories using pacman for both editions. Treat Arch as a rolling release: review package announcements when relevant, keep the keyring current, and avoid partial upgrades.
 - Do not create a new ISO for every source-code commit, website edit, or routine package update.
 - Batch routine upstream updates; the working project policy is to consider a refreshed ISO after up to 15 accumulated updates, or earlier when a critical security, boot, installer, or data-integrity fix requires it.
 - Every ISO must map to a specific source commit, build run, package manifest, checksum, and test report.
