@@ -2,72 +2,62 @@
 
 Redro OS is a beginner-friendly Linux desktop project designed to make the transition from Windows straightforward. It customizes established Linux distributions and mature desktop applications with a consistent Redro identity and familiar workflows.
 
-## Official editions
+## Active development direction
 
-| Edition | Base distribution | Desktop environment | Focus |
-|---|---|---|---|
-| Redro OS Core | Fedora Linux 45 | KDE Plasma | Full-featured everyday desktop |
-| Redro OS Core Light | Debian GNU/Linux | XFCE | Lower-overhead desktop |
+**Redro OS Core currently targets Arch Linux + KDE Plasma, built with Archiso. Fedora is paused and is not the active Core target.**
 
-Both editions are native Linux systems. Redro does not modify or redistribute Windows. Windows application compatibility is not guaranteed.
+The live KDE desktop running in the Redro build VM is the visual and functional reference for Core. The ISO must reproduce that desktop rather than introduce a different desktop layout or package selection.
 
-## Project direction
+| Edition | Base distribution | Desktop environment | Build system | Focus |
+|---|---|---|---|---|
+| Redro OS Core | Arch Linux | KDE Plasma | Archiso | Full-featured everyday desktop |
+| Redro OS Core Light | Separate profile; confirm before build | XFCE | Separate build profile | Lower-overhead desktop |
 
-- Keep both editions independent and based on their upstream package ecosystems.
-- Use mature upstream applications wherever possible.
-- Keep routine desktop tasks accessible through graphical interfaces.
-- Apply the Redro visual identity: charcoal/black surfaces, Redro-red accents, approved logo and wallpapers.
-- Build an Arabic-friendly experience, with RTL support where appropriate and clear English fallback.
-- Preserve upstream licenses, copyright notices, trademarks, and attribution.
-- Never claim compatibility, performance, build success, or release readiness without test evidence.
+Core and Core Light must remain separate profiles. Do not mix package repositories or package managers between distributions.
 
-## Current engineering status
+## Core source of truth
 
-**Core ISO 49 is available as an experimental prerelease. It is not a stable or installation-approved release.**
+The current local working profile is `~/RedroOS-Profile`. It contains the Archiso profile definition, x86_64 package manifest, pacman configuration, boot assets, live-root configuration, and local package repository.
 
-- Base: Fedora Linux 45, KDE Plasma, x86_64.
-- ISO size: 1,946,269,696 bytes (1.946270 decimal GB), below the strict 2,000,000,000-byte ceiling.
-- SHA-256: `26e580b48bddba520a52107112e586d06dd7e2d81860061b5a53addde8fb14c9`.
-- Build: [GitHub Actions Build #49](https://github.com/mhamedshasho/Redro-os-/actions/runs/49771068717).
-- Release: [Redro OS Core ISO 49 (Experimental)](https://github.com/mhamedshasho/Redro-os-/releases/tag/redro-core-iso-49).
-- The release includes the ISO, a BitTorrent `.torrent` file, and SHA-256 checksum files.
-- Automated ISO structure, size, kernel/initramfs, BIOS/UEFI boot-entry, and UEFI loader checks passed.
+The next engineering task is to synchronize and validate this exact profile in the GitHub repository before treating GitHub Actions as the canonical reproducible build path. Do not replace it with the paused Fedora Kickstart implementation.
 
-### Open validation gates
+## Desktop fidelity requirements
 
-Graphical boot reliability is not yet established. QEMU runs against the earlier ISO 48 have produced conflicting results: some runs detected KDE, while another reached a text login prompt in both BIOS and UEFI. The latest diagnostic rerun is investigating SDDM/Wayland session startup. ISO 49 has not yet passed its own QEMU desktop test.
+- Preserve KDE Plasma as shown in the running reference VM.
+- Capture and version the actual package manifest and required desktop configuration from that VM.
+- Reproduce the panel, launcher, wallpaper, theme, icons, fonts, display manager, services, and live-session behavior in the ISO.
+- Use only approved Redro artwork from the project assets.
+- Keep Redro Welcome, Control Center, Update Center, terminal identity, and installer native to Linux.
+- Do not create a web page that imitates a desktop utility.
+- Preserve upstream Arch repositories and normal Arch package updates.
 
-Anaconda installation, permanent-user security, installed-system updates, physical hardware compatibility, and Core Light validation remain unverified. Do not install this experimental image on a disk containing important data. Use a disposable virtual machine and virtual disk only.
+## Build and release policy
 
-A subsequent Core build is in progress with the Redro terminal ASCII logo and system-information display. Its result and size have not yet been verified.
+- Build Core with Archiso only.
+- Use the existing profile's SquashFS compression configuration; processor tuning must be added through Archiso's supported image-tool options, not by patching system scripts.
+- Keep official package signature verification enabled.
+- Do not trigger expensive ISO builds for documentation-only or isolated source edits.
+- Complete source synchronization and static checks before one consolidated build.
+- Record the source commit, exact package manifest, build logs, ISO byte size, SHA-256, and validation results.
+- A successful image build is not proof that the desktop, installer, or installed system works.
+- Do not publish a stable release without explicit approval.
+
+## Experimental Fedora work
+
+Earlier Fedora 45 + KDE Kickstart/Lorax files and artifacts are historical experiments. They are paused. Do not dispatch the Fedora ISO workflow or describe Fedora as the current Core base. Keep the old work available for reference until the Archiso profile is fully synchronized and validated.
 
 ## ISO size requirement
 
-The release ceiling is **strictly below 2,000,000,000 bytes** (decimal 2 GB). An ISO at or above that value fails. Do not remove essential firmware, drivers, security, accessibility, network, installer, SELinux, firewall, or boot support merely to meet the limit. See [docs/ISO_SIZE_BUDGET.md](docs/ISO_SIZE_BUDGET.md).
-
-## Updates
-
-Core follows Fedora's supported repositories and update mechanisms. Core Light follows Debian's supported repositories and update mechanisms. Never mix the distributions' package repositories.
+The Core target is strictly below 2,000,000,000 bytes (decimal 2 GB). Do not remove essential firmware, drivers, networking, security, accessibility, installer, or boot support merely to meet the limit.
 
 ## Safety
 
-Test experimental ISOs in disposable virtual machines. Verify the installer target, permanent-user creation, password/sudo policy, reboot, and updates. Live-session autologin and passwordless sudo must not leak into the installed system.
+Test experimental ISOs only in disposable virtual machines. Installer tests must use a newly created virtual disk with no valuable data. Verify that live-session autologin and passwordless sudo do not persist into an installed system.
 
-## Licensing
-
-Review licenses and attribution for every application and asset before distribution.
-
-
-## Redro OS Core documentation
+## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
-- [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
 - [Build guide](docs/BUILDING.md)
 - [Testing and acceptance gates](docs/TESTING.md)
-- [Installation guide](docs/INSTALLATION.md)
-- [Security model](docs/SECURITY.md)
 - [ISO size budget](docs/ISO_SIZE_BUDGET.md)
-- [Wallpaper and artwork policy](docs/WALLPAPER_POLICY.md)
 - [Changelog](CHANGELOG.md)
-
-Core is currently in active engineering. The next ISO build is intentionally deferred until the complete source implementation and static validation are ready.
