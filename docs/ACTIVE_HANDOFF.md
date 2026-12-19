@@ -57,6 +57,27 @@ From the inspected local profile information:
 
 The profile documentation proposes adding `'-processors' '4'` to that option array only after confirming the installed `mksquashfs` supports it. This has **not** been applied to the local profile or repository. Do not patch `/usr/bin/mkarchiso`.
 
+## Build VM snapshot synchronization — 2026-12-19
+
+The owner's uploaded inventory has now been converted into source/reference files on this branch:
+
+- `build/archiso/core/packages.x86_64` — exact 142-name package manifest captured from the local profile report.
+- `reports/reference-installed-packages.txt` — 727 installed package/version entries.
+- `reports/reference-explicit-packages.txt` — 34 explicitly installed package/version entries.
+- `reports/reference-kde-packages.txt` — 53 KDE/Plasma package/version entries.
+- `docs/BUILD_REFERENCE.md` — VM hardware, Arch/KDE versions, panel layout, themes/icons, service state, SDDM greeter crash, and non-portable VirtualBox asset paths.
+
+Update integration source is also prepared:
+
+- `build/archiso/core/scripts/generate-release-metadata.sh` generates `/etc/redro-release` from an explicit Redro version, channel, and source commit.
+- `build/archiso/core/desktop/redro-update-center.sh` reads the installed Redro version/channel and launches a full `sudo pacman -Syu` transaction in Konsole.
+- `build/archiso/core/desktop/redro-update-center.desktop` adds the launcher.
+- Tests cover the metadata generator, the captured package manifest, and updater command construction.
+
+Local validation completed: Bash syntax checks, release-metadata generation test, 142-package manifest test, and updater command-construction test. ShellCheck is not installed in this environment. No ISO build, package transaction, or VM test was run.
+
+Important distinction: Arch security/package updates are designed to come from official Arch repositories. The Redro release version is a separate build identity. A dedicated signed Redro repository for Redro-specific packages and verified Discover/PackageKit integration remain future work. The updater and metadata files are not yet installed into the ISO because the complete profile is still absent.
+
 ## Latest repository work
 
 Recent verified commits on this branch:
