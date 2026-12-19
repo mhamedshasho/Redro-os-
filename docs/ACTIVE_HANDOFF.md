@@ -4,7 +4,7 @@
 **Repository:** https://github.com/mhamedshasho/Redro-os-  
 **Active branch:** `work/core-iso-build`  
 **Current direction:** Arch Linux + KDE Plasma + Archiso  
-**Status:** source synchronization blocked on the exact local Archiso profile; no Archiso build has been started.
+**Status:** build-VM inventory and the captured package manifest are now in GitHub; the complete Archiso profile is still missing; no Archiso build has been started.
 
 > This file is authoritative for the current Core work. It supersedes older Fedora-focused instructions in the default-branch handoff documents. Fedora is paused.
 
@@ -22,9 +22,9 @@ The current branch has:
 - Historical Fedora Kickstart source, scripts, and QEMU test harness retained for reference.
 - Approved Redro logo and three wallpaper assets under `assets/images/`.
 
-The branch does **not** yet contain the complete Archiso profile. In particular, the repository tree has no committed `profiledef.sh`, `packages.x86_64`, Arch `pacman.conf`, complete `airootfs/`, or Archiso boot-profile directories for the active local profile.
+The branch now contains `build/archiso/core/packages.x86_64` (142 package names captured from the VM profile manifest), plus package snapshots under `reports/` (727 installed packages, 34 explicitly installed packages, and 53 KDE/Plasma packages). It also contains `docs/BUILD_REFERENCE.md`, `docs/UPDATE_POLICY.md`, and a tested release-metadata generator. The complete profile is still missing: exact `profiledef.sh`, Arch `pacman.conf`, complete `airootfs/`, and the actual boot-profile directories have not been synchronized.
 
-The uploaded `redro-desktop-inventory(1).txt` records the running VM's installed package inventory and session details (Arch Linux x86_64, KDE Plasma 6.8.4, Wayland). It is useful evidence, but it is not a substitute for the actual Archiso profile or the desktop's full configuration.
+The uploaded inventory records the running VM's package state, KDE panel layout, icon/theme names, service state, SDDM diagnostics, and profile file paths. The reference report identifies two non-portable VirtualBox shared-folder paths used for the wallpaper and launcher icon, plus an SDDM greeter crash that must be diagnosed. See `docs/BUILD_REFERENCE.md`.
 
 ## Local profile expected from the build VM
 
@@ -39,6 +39,10 @@ The owner previously identified the local working directory as `~/RedroOS-Profil
 - relevant build reports and desktop configuration captures
 
 Do not include package caches or unrelated large build outputs. Do not include credentials, private keys, tokens, personal files, or machine-specific secrets. Keep file permissions and symlinks intact when archiving.
+
+## Version and update integration
+
+The repository now defines two distinct update layers. Installed Arch packages receive security and normal updates from official Arch repositories through full system upgrades (`pacman -Syu`). Redro release identity is recorded separately in `/etc/redro-release`; `build/archiso/core/scripts/generate-release-metadata.sh` generates that file from the selected Redro version, channel, and source commit. The generator and package-manifest tests pass locally. A signed Redro package repository and validated Discover/PackageKit integration do not exist yet; do not claim those are connected. See `docs/UPDATE_POLICY.md`.
 
 ## Current known build configuration
 
@@ -79,4 +83,4 @@ The old Fedora CI runs #77 and #78 (IDs `50095053396` and `50095415986`) failed 
 
 ## Current blocker
 
-The exact local Archiso profile has not been uploaded or synchronized into the repository. This is the one required input before profile implementation can proceed safely. The desktop inventory alone does not contain enough information to reconstruct it without guessing.
+The exact local Archiso profile is only partially represented in GitHub. The captured package manifest and VM inventory have been synchronized, but the actual `profiledef.sh`, `pacman.conf`, `airootfs/`, boot directories, and reproducible Calamares source/configuration are still absent. Those files are required before the profile can be completed safely without guessing.
