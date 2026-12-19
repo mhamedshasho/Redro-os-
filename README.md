@@ -6,16 +6,16 @@ Redro OS is a beginner-friendly Linux desktop project designed to make the trans
 
 | Edition | Base distribution | Desktop environment | Focus |
 |---|---|---|---|
-| Redro OS Core | Fedora Linux 45 | KDE Plasma | Full-featured everyday desktop |
-| Redro OS Core Light | Debian GNU/Linux | XFCE | Lower-overhead desktop for older or resource-limited PCs |
+| Redro OS Core | Arch Linux | KDE Plasma | Full-featured everyday desktop |
+| Redro OS Core Light | Arch Linux | XFCE | Lower-overhead desktop for older or resource-limited PCs |
 
-The editions share a visual identity but remain technically independent. Each uses its own upstream repositories, package manager, build configuration, and update path. Redro is a native Linux project, not a Windows derivative; Windows application compatibility is not guaranteed.
+Both editions are based on Arch Linux and use its rolling-release ecosystem, official repositories, pacman package management, and Arch-compatible build tooling. They share a visual identity but have separate package profiles, desktop configurations, image targets, and test plans. Redro is a native Linux project, not a Windows derivative; Windows application compatibility is not guaranteed.
 
 ## Current release status
 
-**Latest published image: Redro OS Core ISO 57 (Experimental prerelease).**
+**Historical published image: Redro OS Core ISO 57 (Experimental prerelease; previous Fedora-based build).**
 
-- Base: Fedora Linux 45, KDE Plasma, x86_64.
+- Base: Fedora Linux 45, KDE Plasma, x86_64. This is a historical artifact from the previous project configuration, not the current Arch-based target.
 - ISO size: **1,946,347,520 bytes** (1.946 GB decimal).
 - SHA-256: `8eb6be991f57a88a74432a972d244b019bda356ecdf5c03300e08e98f4aa2628`.
 - Build: [GitHub Actions run #57](https://github.com/mhamedshasho/Redro-os-/actions/runs/49773868722).
@@ -24,7 +24,7 @@ The editions share a visual identity but remain technically independent. Each us
 
 ISO 57 passed the automated build/structure and strict decimal 2 GB size checks recorded for that release. It has **not** passed a documented graphical desktop boot test. The latest completed boot test referenced by the project is QEMU #15 on ISO 49 (16 December 2026), which failed the desktop-detection gate in BIOS and UEFI. Diagnostic run #19 (17 December 2026) also targeted ISO 49 and skipped its BIOS/UEFI boot steps; it does not validate ISO 57.
 
-Anaconda installation, installed-system security, permanent-user creation, installed-system updates, physical hardware compatibility, and Core Light are not yet validated. ISO 57 is not a stable release. Test it only in a disposable virtual machine; do not install it over a disk containing important data.
+The old ISO 57 installer and test results do not validate the current Arch-based images. Arch installation, installed-system security, permanent-user creation, installed-system updates, physical hardware compatibility, and Core Light must be tested against the current Arch build. ISO 57 is not a stable release. Test it only in a disposable virtual machine; do not install it over a disk containing important data.
 
 ## Size requirements
 
@@ -35,7 +35,7 @@ Measure the final ISO file itself in bytes. See [docs/ISO_SIZE_BUDGET.md](docs/I
 
 ## Updates and release cadence
 
-Core follows official Fedora repositories and Core Light follows official Debian repositories. Security updates remain enabled, and the two package ecosystems must never be mixed.
+Both editions follow the official Arch Linux repositories and receive upstream security and package updates through pacman. Arch is a rolling-release distribution: keep the keyring and package signatures valid, apply updates as coherent system upgrades, and never mix repositories from other distributions.
 
 Routine upstream updates should be batched rather than producing an ISO for every commit. The working policy is to consider a refreshed ISO after up to 15 accumulated updates, or sooner for a critical security, boot, installer, or data-integrity fix. Every image must be tied to its source commit, build run, checksum, and test evidence. Experimental builds remain prereleases until all release gates are satisfied and the project owner explicitly approves the release.
 
