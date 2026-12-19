@@ -2,51 +2,61 @@
 
 ## Product model
 
-Redro OS ships two independent editions that share visual identity and user-experience principles but retain their upstream package ecosystems.
+Redro OS editions are independently built customizations of established Linux distributions. Each edition retains its upstream package ecosystem and update mechanism.
 
-### Redro OS Core
-- Base: Fedora Linux
+### Redro OS Core — active target
+- Base: Arch Linux
 - Desktop: KDE Plasma
-- Update source: official Fedora repositories
-- Intended experience: familiar, polished Windows-to-Linux transition with a full desktop feature set.
+- Image builder: Archiso
+- Package manager and updates: pacman and official Arch repositories
+- Reference environment: the running KDE desktop in the Redro build VM
+
+The Core ISO must reproduce the reference VM's actual desktop configuration, package set, branding, and live-session behavior. Do not substitute Fedora or another distribution in the active Core build.
 
 ### Redro OS Core Light
-- Base: Debian GNU/Linux
-- Desktop: XFCE
-- Update source: official Debian repositories
-- Intended experience: familiar desktop workflows with a lower-overhead desktop environment.
+- Desktop target: XFCE
+- Separate profile and package manifest
+- Must remain independently buildable and must not inherit KDE packages accidentally
+- Confirm and document its base distribution before enabling its build pipeline
 
-## Shared experience
+## Core build architecture
 
-The editions should provide consistent terminology and branding for:
-- Application launcher and taskbar/panel
-- File management and trash
-- System settings and network/audio quick access
-- Notifications and screenshot workflow
-- Window controls, snapping, and common keyboard shortcuts
-- Software discovery and installation
-- Graphical system updates and restart notices
-- Welcome/onboarding and help documentation
+The active Core profile is currently maintained at `~/RedroOS-Profile` in the build VM. Its important inputs are:
+- `profiledef.sh`: ISO identity and image options
+- `packages.x86_64`: target package manifest
+- `pacman.conf`: repository configuration
+- `airootfs/`: live-system configuration, services, users, and desktop integration
+- `efiboot/`, `grub/`, and `syslinux/`: boot configuration
+- `repo/`: local packages required by the profile
 
-Use native desktop components and established applications wherever possible. Do not create duplicate system utilities without a documented gap.
+Synchronize this profile into version control before claiming that a GitHub Actions build is reproducible. GitHub Actions must build the committed profile, not a separately maintained or guessed configuration.
 
-## Update and security model
+## Shared desktop experience
 
-Do not replace Fedora or Debian package management. Do not point either edition at the other edition's repositories. Preserve supported kernel update and fallback behavior. Security updates must remain enabled. Any third-party repository must be justified, documented, and separately reviewed; the default is to avoid one.
+- Preserve native KDE Plasma components and the exact reference desktop layout.
+- Keep the Redro red/charcoal/black/white visual identity.
+- Use approved Redro wallpapers and logo assets only.
+- Provide native Welcome, Control Center, Update Center, installer integration, and terminal system identity.
+- Keep Arabic and English usability in view.
+- Prefer upstream desktop components over unnecessary custom replacements.
+
+## Updates and security
+
+Core must use official Arch repositories and pacman. Do not add Fedora or Debian repositories to Core. Keep package signature verification enabled. Any third-party or local repository must be documented and reviewed.
+
+The live user's convenience settings must not become the installed system's permanent security policy. Test permanent-user creation, sudo policy, autologin, and services during installation validation.
 
 ## Build and release architecture
 
-Maintain separate reproducible build definitions for Fedora KDE and Debian XFCE. Build in clean, supported environments. Pin or record base release versions and package manifests. Generate checksums and a software inventory. Validate bootability, installer flow, networking, storage, graphics, audio, updates, and basic usability in virtual machines before publishing. Physical hardware testing is required before broad compatibility claims.
+1. Version the complete Archiso profile and approved assets.
+2. Run profile, shell syntax, package-list, and configuration checks.
+3. Build in a clean, documented Arch environment with Archiso.
+4. Record the source commit, package manifest, tool versions, build logs, ISO size, and SHA-256.
+5. Validate ISO structure and BIOS/UEFI boot configuration.
+6. Boot the exact artifact in a disposable VM and test KDE, networking, audio, input, and core utilities.
+7. Test installation only against a disposable VM disk.
+8. Publish only with explicit release approval and a complete test report.
 
-## Acceptance gates
+## Paused work
 
-1. Requirements and package selection reviewed.
-2. Build scripts are reproducible and fail clearly.
-3. ISO boots in UEFI and legacy BIOS where supported by the chosen image tooling.
-4. Installer and first boot complete without manual repair.
-5. Network, storage, audio, display, updates, and core applications are tested.
-6. Wallpaper and branding policy is satisfied.
-7. Exact ISO byte size and SHA-256 are recorded.
-8. Known limitations and test evidence are published.
-
-A build is not a release until all mandatory gates are recorded.
+The Fedora 45 + KDE Kickstart/Lorax implementation is retained as historical experimental work only. Its build workflow must remain disabled while Archiso is the active Core target. Do not dispatch Fedora builds unless the project owner explicitly changes direction.
