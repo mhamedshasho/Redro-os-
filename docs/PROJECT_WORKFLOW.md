@@ -41,7 +41,7 @@ Assistants may inspect, plan, implement, test, document, and review project chan
 | `fix/*` | Narrow bug fixes and diagnostics. |
 | `docs/*` | Documentation and website-only work. |
 
-Do not merge an experimental branch into `main` merely because it builds. First reconcile it with the current architecture and acceptance gates. Both editions use Arch Linux. Keep their package manifests, build profiles, desktop configurations, and artifacts separate; do not introduce Fedora or Debian package repositories or package managers.
+Do not merge an experimental branch into `main` merely because it builds. First reconcile it with the current architecture and acceptance gates. Both editions use Arch Linux. Keep their package manifests, build profiles, desktop configurations, and artifacts separate; do not introduce repositories or package managers from other Linux distributions.
 
 For a new task:
 1. Start from the correct current branch and inspect its status.
@@ -72,7 +72,7 @@ A documentation-only change should not trigger a full ISO build. Website deploym
 | Redro OS Core | Arch Linux | KDE Plasma | Official Arch Linux repositories via pacman | Current main edition; verify current ISO before release. |
 | Redro OS Core Light | Arch Linux | XFCE | Official Arch Linux repositories via pacman | Separate lightweight edition; must be validated independently. |
 
-Both editions use Arch Linux and pacman. Do not mix in Fedora or Debian repositories/package managers. Keep official repository signatures and keyring verification enabled; update the system coherently using supported Arch practices.
+Both editions use Arch Linux and pacman. Do not mix in repositories or package managers from other Linux distributions. Keep official repository signatures and keyring verification enabled; update the system coherently using supported Arch practices.
 
 ### Image size budgets
 - Core: strictly below 2,000,000,000 bytes (decimal 2 GB).
