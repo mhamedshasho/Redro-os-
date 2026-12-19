@@ -13,9 +13,11 @@ Both editions are based on Arch Linux and use its rolling-release ecosystem, off
 
 ## Current release status
 
-**Historical published image: Redro OS Core ISO 57 (Experimental prerelease; previous Fedora-based build).**
+**Historical published image: Redro OS Core ISO 57 (Experimental prerelease; built before the current Arch-based project direction).**
 
-- Base: Fedora Linux 45, KDE Plasma, x86_64. This is a historical artifact from the previous project configuration, not the current Arch-based target.
+This legacy image is retained for historical reference only and is not an Arch-based release.
+
+- Base: previous non-Arch project configuration, x86_64. This is a historical artifact, not the current Arch-based target.
 - ISO size: **1,946,347,520 bytes** (1.946 GB decimal).
 - SHA-256: `8eb6be991f57a88a74432a972d244b019bda356ecdf5c03300e08e98f4aa2628`.
 - Build: [GitHub Actions run #57](https://github.com/mhamedshasho/Redro-os-/actions/runs/49773868722).
