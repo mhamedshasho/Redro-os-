@@ -33,9 +33,9 @@ Use the Redro identity: charcoal/black surfaces with Redro red accents and white
 
 ## Edition targets
 
-- Core: Fedora Linux 45 with KDE Plasma; strict ISO ceiling below 2,000,000,000 bytes.
-- Core Light: Debian GNU/Linux with XFCE; target ISO below 1.5 GB for older and resource-limited PCs, without sacrificing essential hardware or security support.
-- Keep repositories, package managers, build definitions, and update channels independent.
+- Core: Arch Linux with KDE Plasma; strict ISO ceiling below 2,000,000,000 bytes.
+- Core Light: Arch Linux with XFCE; target ISO below 1.5 GB for older and resource-limited PCs, without sacrificing essential hardware or security support.
+- Both editions use the official Arch Linux repositories and pacman. Keep their package profiles, build definitions, desktop configuration, and image validation independent.
 
 ## Non-goals
 
