@@ -16,9 +16,26 @@ A person moving from Windows to Linux who expects familiar desktop navigation an
 - Graphical update notifications, progress, and reboot guidance.
 - First-run welcome flow with concise guidance.
 
+## Native Redro Welcome Center
+
+- Must be a real Linux desktop application using Qt 6, QML, and C++.
+- Must use native desktop integration; no website or WebView wrapper.
+- Must provide a dashboard and first-use tutorial that can be revisited.
+- Must link users to applications, appearance/settings, updates, help, and About information.
+- Must expose a user-controlled autostart-on-login option with a clear ON/OFF state.
+- Autostart preference is per-user and does not require administrator privileges.
+- Manual launch remains available when autostart is disabled.
+- Do not claim a feature is available until it is packaged and tested in the target image.
+
 ## Design language
 
-Use the Redro identity: charcoal/black surfaces with Redro red accents. Prioritize readable contrast, accessible focus states, consistent icons, RTL readiness where practical, and restrained motion. Avoid blue as a dominant brand color.
+Use the Redro identity: charcoal/black surfaces with Redro red accents and white/neutral surfaces. Prioritize readable contrast, accessible focus states, consistent icons, RTL readiness where practical, and restrained motion. Avoid blue as a dominant brand color.
+
+## Edition targets
+
+- Core: Fedora Linux 45 with KDE Plasma; strict ISO ceiling below 2,000,000,000 bytes.
+- Core Light: Debian GNU/Linux with XFCE; target ISO below 1.5 GB for older and resource-limited PCs, without sacrificing essential hardware or security support.
+- Keep repositories, package managers, build definitions, and update channels independent.
 
 ## Non-goals
 
