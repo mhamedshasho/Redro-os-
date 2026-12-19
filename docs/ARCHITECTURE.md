@@ -42,7 +42,7 @@ The user controls whether the application starts automatically at login. The pre
 
 ## Update and security model
 
-Both editions use Arch Linux package management (`pacman`) and official Arch repositories. Do not add Fedora or Debian repositories. Preserve package signature verification, keyring maintenance, supported kernel updates, and recovery/fallback behavior. Avoid partial upgrades; apply coherent system upgrades. Any third-party repository must be justified, documented, and separately reviewed; the default is to avoid one.
+Both editions use Arch Linux package management (`pacman`) and official Arch repositories. Do not add repositories from other Linux distributions. Preserve package signature verification, keyring maintenance, supported kernel updates, and recovery/fallback behavior. Avoid partial upgrades; apply coherent system upgrades. Any third-party repository must be justified, documented, and separately reviewed; the default is to avoid one.
 
 ## Build and release architecture
 
