@@ -36,3 +36,12 @@
  .page-card { padding:22px; }
  .page-hero h1 { font-size:clamp(39px,11vw,56px); }
 }
+
+.nav a[aria-current="page"] { color:#b8142c; }
+.nav a[aria-current="page"]::after { transform:scaleX(1); }
+.page-card code { direction:ltr;unicode-bidi:embed;overflow-wrap:anywhere;font-size:11px;color:#8f1228; }
+@media (min-width:721px) and (max-width:1080px) {
+ .header-inner { width:calc(100% - 34px);gap:16px; }
+ .nav { gap:12px;font-size:11px; }
+ .brand-name { font-size:17px; }
+}
