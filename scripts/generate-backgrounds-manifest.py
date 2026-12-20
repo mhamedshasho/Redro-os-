@@ -18,7 +18,7 @@ def category(name):
 
 def names_from_filename(stem):
     """Keep the supplied title/creator spelling; only split on 'made with'."""
-    match = re.search(r"\\s+made\\s+with\\s+", stem, flags=re.IGNORECASE)
+    match = re.search(r"\s+made\s+with\s+", stem, flags=re.IGNORECASE)
     if not match:
         return stem, ""
     title = stem[:match.start()].strip()
@@ -39,5 +39,5 @@ for path in sorted(files):
     })
 
 out = ROOT / "docs" / "backgrounds.json"
-out.write_text(json.dumps({"wallpapers": items}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+out.write_text(json.dumps({"wallpapers": items}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(f"Generated {out} with {len(items)} wallpaper(s)")
