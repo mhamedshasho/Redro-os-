@@ -31,6 +31,9 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Generate wallpaper gallery manifest
+        run: python3 scripts/generate-backgrounds-manifest.py
+
       - name: Upload website artifact
         uses: actions/upload-pages-artifact@v3
         with:
