@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <title>REDRO Setup — Experience Preview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell" aria-live="polite">
+    <aside class="rail">
+      <a class="brand" href="#" aria-label="REDRO Setup home"><span class="brand-mark">R</span><span>REDRO <small>SETUP</small></span></a>
+      <div class="rail-bottom"><span class="rail-line"></span><span>CORE · x86_64</span></div>
+    </aside>
+    <section class="stage">
+      <header class="topbar"><span class="eyebrow">REDRO OS CORE</span><span class="preview">INTERFACE PREVIEW</span></header>
+      <div class="content">
+        <div class="step-count" id="stepCount">01 / 06</div>
+        <div id="screen" class="screen"></div>
+        <footer class="actions">
+          <button class="btn btn-quiet" id="back" type="button" hidden>Back</button>
+          <span class="action-note" id="actionNote">You can explore REDRO before installing.</span>
+          <button class="btn btn-primary" id="next" type="button">Start setup <span aria-hidden="true">→</span></button>
+        </footer>
+      </div>
+      <div class="progress-track"><span id="progress"></span></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
