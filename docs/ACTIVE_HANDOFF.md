@@ -162,3 +162,10 @@ The first CI attempt for the new package-name check exposed a malformed shell-te
 GitHub Actions run **#7** (`52786980196`) completed successfully for the repaired test commit `25cea839`. Every step passed, including package-name token validation, release metadata generation, Update Center command construction, installer prototype checks, and Archiso Core shell syntax. This confirms the repaired source-check workflow; it is not an ISO build or runtime/installation validation.
 
 Latest branch head when this handoff was updated: `862591e8`.
+
+
+## Release metadata test hardening — 2026-12-30
+
+The release metadata test now also checks the generated file mode (0644) and rejects invalid build timestamps, missing root directories, and missing arguments. GitHub Actions run **#8** (`52789786574`) passed for commit `894f3fb0`; all source-check steps passed, including the expanded release metadata test.
+
+This remains static/source-level validation. No ISO build, boot test, Calamares installation, or real disk operation has been performed.
