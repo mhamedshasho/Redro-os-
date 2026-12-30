@@ -30,3 +30,7 @@ bash tests/test-update-center.sh
 ```
 
 These tests validate source files only; they do not build or boot an ISO.
+
+## Profile completion checklist
+
+See [PROFILE_INTEGRATION_CHECKLIST.md](PROFILE_INTEGRATION_CHECKLIST.md) for the required source snapshot, package review, Calamares integration gates, and disposable-VM validation sequence. This checklist does not replace the missing profile files.
