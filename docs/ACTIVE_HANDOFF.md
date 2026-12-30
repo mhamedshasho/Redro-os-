@@ -148,3 +148,10 @@ GitHub Actions run **#5** (`52781271170`) completed successfully for that exact 
 This is a verified source-check pass only. It does not build an ISO, validate package downloads/signatures, boot a live environment, or execute Calamares against a disk.
 
 The current implementation boundary remains unchanged: the browser setup prototype is not the native installer, the Calamares launcher is not yet integrated into the actual live profile, and the complete sanitized `~/RedroOS-Profile` snapshot is still required before safe profile integration and ISO construction.
+
+
+## Package manifest validation refinement — 2026-12-30
+
+The Archiso package-manifest test now rejects malformed package-name tokens in addition to blank/comment lines, duplicates, unexpected entry counts, and missing required packages. This change is in commit `7d49faab94c8ccd3817f97fd9a5fffa3c89efc79`.
+
+The prior workflow run #5 passed the preceding test version. The new validation change has been committed, but a workflow run for this exact commit has not yet been confirmed. Do not report this refinement as CI-tested until GitHub Actions reports a result.
