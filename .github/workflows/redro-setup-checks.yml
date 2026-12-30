@@ -1,0 +1,38 @@
+name: REDRO Setup Prototype Checks
+
+on:
+  push:
+    branches:
+      - work/core-iso-build
+    paths:
+      - "installer/prototype/**"
+      - "installer/tests/**"
+      - ".github/workflows/redro-setup-checks.yml"
+  pull_request:
+    paths:
+      - "installer/prototype/**"
+      - "installer/tests/**"
+      - ".github/workflows/redro-setup-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prototype:
+    name: Validate REDRO Setup prototype
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check JavaScript syntax
+        run: node --check installer/prototype/app.js
+
+      - name: Check HTML, assets, and accessibility markers
+        run: python3 installer/tests/check-prototype.py
+
+      - name: Report scope
+        run: |
+          echo "Prototype checks passed."
+          echo "This workflow does not build an ISO or run the disk installer."
