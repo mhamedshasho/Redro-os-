@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-if [[ -x /usr/bin/liveinst ]]; then
-  exec sudo -E /usr/bin/liveinst "$@"
+# Calamares is the planned Arch-based installation engine.
+# It must be installed and configured in the live image before this launcher
+# is included in a release. Calamares handles its own privilege escalation.
+
+if command -v calamares >/dev/null 2>&1; then
+  exec calamares "$@"
 fi
 
-if [[ -x /usr/bin/anaconda ]]; then
-  exec sudo -E /usr/bin/anaconda --liveinst "$@"
-fi
+message="The REDRO installer is not available in this live session. This image may be a development build without the installer package."
 
 if command -v kdialog >/dev/null 2>&1; then
-  kdialog --title "Redro OS Installer" --icon redro-logo --error \
-    "The graphical installer is not available in this live session. Please report this issue with the ISO build number."
+  kdialog --title "REDRO OS Setup" --error "$message"
+elif command -v notify-send >/dev/null 2>&1; then
+  notify-send --urgency=critical "REDRO OS Setup" "$message"
+else
+  printf '%s\n' "$message" >&2
 fi
+
 exit 127
