@@ -1,0 +1,9 @@
+systemctl enable getty@.service
+systemctl enable NetworkManager-dispatcher.service
+systemctl enable NetworkManager-wait-online.service
+systemctl enable NetworkManager.service
+systemctl enable sddm.service
+systemctl enable systemd-timesyncd.service
+systemctl enable vboxservice.service
+systemctl enable systemd-userdbd.socket
+systemctl enable remote-fs.target
