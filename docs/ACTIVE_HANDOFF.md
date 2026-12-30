@@ -157,4 +157,8 @@ The Archiso package-manifest test now rejects malformed package-name tokens in a
 The prior workflow run #5 passed the preceding test version. The new validation change has been committed, but a workflow run for this exact commit has not yet been confirmed. Do not report this refinement as CI-tested until GitHub Actions reports a result.
 
 
-The first CI attempt for the new package-name check exposed a malformed shell-test edit (run #6, commit `7d49faab`). The test file was then replaced with a clean complete version in commit `25cea839d1cf6c4007b02d164a1878f3241b68b7`. The repair is committed; its new CI result is still pending verification.
+The first CI attempt for the new package-name check exposed a malformed shell-test edit (run #6, commit `7d49faab`). The test file was replaced with a clean complete version in commit `25cea839d1cf6c4007b02d164a1878f3241b68b7`.
+
+GitHub Actions run **#7** (`52786980196`) completed successfully for the repaired test commit `25cea839`. Every step passed, including package-name token validation, release metadata generation, Update Center command construction, installer prototype checks, and Archiso Core shell syntax. This confirms the repaired source-check workflow; it is not an ISO build or runtime/installation validation.
+
+Latest branch head when this handoff was updated: `862591e8`.
