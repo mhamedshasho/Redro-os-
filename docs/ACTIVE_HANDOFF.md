@@ -105,3 +105,20 @@ The old Fedora CI runs #77 and #78 (IDs `50095053396` and `50095415986`) failed 
 ## Current blocker
 
 The exact local Archiso profile is only partially represented in GitHub. The captured package manifest and VM inventory have been synchronized, but the actual `profiledef.sh`, `pacman.conf`, `airootfs/`, boot directories, and reproducible Calamares source/configuration are still absent. Those files are required before the profile can be completed safely without guessing.
+
+
+## REDRO Setup work — 2026-12-30
+
+The Windows-inspired setup direction is now documented and has a browser-based UX prototype:
+
+- `docs/REDRO_SETUP_UX.md` — setup flow, design constraints, integration phases, and acceptance criteria.
+- `installer/prototype/` — interactive six-screen setup preview. It is explicitly non-installing and cannot modify disks.
+- `installer/README.md` — production integration boundary and required work.
+- `installer/tests/check-prototype.py` — static checks for prototype assets, accessibility markers, and launcher direction.
+- `.github/workflows/redro-setup-checks.yml` — lightweight checks only; does not build an ISO.
+- `build/core/desktop/redro-installer.sh` — legacy launcher path no longer invokes Fedora Anaconda; it delegates to Calamares when installed and otherwise reports that the installer is unavailable.
+- `docs/INSTALLATION.md` — corrected to describe Arch + Calamares and the current unverified status.
+
+GitHub Actions validation passed for commit `9d09e671c0751037b07e2d37d6d1b1f66bb287df`: JavaScript syntax, launcher shell syntax, HTML asset references, and static accessibility markers. This validates source structure only; it does not validate a Calamares installation or an ISO.
+
+The Arch package manifest already lists `calamares`, but the exact local profile is still missing from GitHub. Do not infer that Calamares is configured or integrated merely because the package name is present. The next blocking task remains synchronization and inspection of the complete build-VM Archiso profile, including its actual `airootfs/`, boot directories, `profiledef.sh`, and `pacman.conf`. Only then can the native Calamares configuration and launcher be placed at verified paths and tested safely.
