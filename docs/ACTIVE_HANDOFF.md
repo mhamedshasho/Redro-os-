@@ -1,6 +1,6 @@
 # Active Engineering Handoff — Redro OS Core
 
-**Updated:** 2026-12-19  
+**Updated:** 2026-12-30  
 **Repository:** https://github.com/mhamedshasho/Redro-os-  
 **Active branch:** `work/core-iso-build`  
 **Current direction:** Arch Linux + KDE Plasma + Archiso  
@@ -130,3 +130,21 @@ Added `build/archiso/core/PROFILE_INTEGRATION_CHECKLIST.md` and linked it from t
 The latest branch head at this update is `f0839feb6048f14dd4fbe081d2c02f17cba7d632`. The REDRO Setup static workflow has successful runs for commit `9d09e671c0751037b07e2d37d6d1b1f66bb287df`; these runs validate the prototype checks only. They do not validate the latest documentation commit, build an ISO, or test Calamares.
 
 The release blocker is unchanged: the complete, sanitized `~/RedroOS-Profile` snapshot is not present in the repository. Do not start an Archiso build or claim native installer integration until that profile is synchronized and reviewed.
+
+
+## CI verification update — 2026-12-30
+
+The Archiso Core source checks were added to `.github/workflows/redro-setup-checks.yml` in commit `704ef446c7aa83cd702a5938c11332bfda4876c1`.
+
+GitHub Actions run **#5** (`52781271170`) completed successfully for that exact commit. All steps passed:
+- JavaScript syntax.
+- Installer launcher shell syntax.
+- Prototype HTML/assets/accessibility static checks.
+- Archiso Core shell syntax.
+- Captured package manifest test (142 entries).
+- Release metadata generator test.
+- Update Center command-construction test.
+
+This is a verified source-check pass only. It does not build an ISO, validate package downloads/signatures, boot a live environment, or execute Calamares against a disk.
+
+The current implementation boundary remains unchanged: the browser setup prototype is not the native installer, the Calamares launcher is not yet integrated into the actual live profile, and the complete sanitized `~/RedroOS-Profile` snapshot is still required before safe profile integration and ISO construction.
