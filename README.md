@@ -60,6 +60,8 @@ Test experimental ISOs only in disposable virtual machines. Installer tests must
 - [Reference build inventory](docs/BUILD_REFERENCE.md)
 - [Update policy and Redro versioning](docs/UPDATE_POLICY.md)
 - [Captured Archiso source snapshot](build/archiso/core/README.md)
+- [REDRO Setup UX specification](docs/REDRO_SETUP_UX.md)
+- [REDRO Setup interface preview](installer/prototype/index.html)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Build guide](docs/BUILDING.md)
 - [Testing and acceptance gates](docs/TESTING.md)
