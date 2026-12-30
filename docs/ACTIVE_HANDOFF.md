@@ -122,3 +122,11 @@ The Windows-inspired setup direction is now documented and has a browser-based U
 GitHub Actions validation passed for commit `9d09e671c0751037b07e2d37d6d1b1f66bb287df`: JavaScript syntax, launcher shell syntax, HTML asset references, and static accessibility markers. This validates source structure only; it does not validate a Calamares installation or an ISO.
 
 The Arch package manifest already lists `calamares`, but the exact local profile is still missing from GitHub. Do not infer that Calamares is configured or integrated merely because the package name is present. The next blocking task remains synchronization and inspection of the complete build-VM Archiso profile, including its actual `airootfs/`, boot directories, `profiledef.sh`, and `pacman.conf`. Only then can the native Calamares configuration and launcher be placed at verified paths and tested safely.
+
+## Archiso profile integration checklist — 2026-12-30
+
+Added `build/archiso/core/PROFILE_INTEGRATION_CHECKLIST.md` and linked it from the Archiso Core README. It defines the exact profile source items to synchronize, package-manifest review, Calamares integration prerequisites, live desktop integration, and static/build/VM validation gates. It deliberately does not invent Calamares configuration destinations before the actual profile and package file list are inspected.
+
+The latest branch head at this update is `f0839feb6048f14dd4fbe081d2c02f17cba7d632`. The REDRO Setup static workflow has successful runs for commit `9d09e671c0751037b07e2d37d6d1b1f66bb287df`; these runs validate the prototype checks only. They do not validate the latest documentation commit, build an ISO, or test Calamares.
+
+The release blocker is unchanged: the complete, sanitized `~/RedroOS-Profile` snapshot is not present in the repository. Do not start an Archiso build or claim native installer integration until that profile is synchronized and reviewed.
