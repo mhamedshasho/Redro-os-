@@ -29,6 +29,9 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check installer/prototype/app.js
 
+      - name: Check installer launcher shell syntax
+        run: bash -n build/core/desktop/redro-installer.sh
+
       - name: Check HTML, assets, and accessibility markers
         run: python3 installer/tests/check-prototype.py
 
