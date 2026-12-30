@@ -155,3 +155,6 @@ The current implementation boundary remains unchanged: the browser setup prototy
 The Archiso package-manifest test now rejects malformed package-name tokens in addition to blank/comment lines, duplicates, unexpected entry counts, and missing required packages. This change is in commit `7d49faab94c8ccd3817f97fd9a5fffa3c89efc79`.
 
 The prior workflow run #5 passed the preceding test version. The new validation change has been committed, but a workflow run for this exact commit has not yet been confirmed. Do not report this refinement as CI-tested until GitHub Actions reports a result.
+
+
+The first CI attempt for the new package-name check exposed a malformed shell-test edit (run #6, commit `7d49faab`). The test file was then replaced with a clean complete version in commit `25cea839d1cf6c4007b02d164a1878f3241b68b7`. The repair is committed; its new CI result is still pending verification.
