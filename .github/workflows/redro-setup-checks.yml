@@ -7,11 +7,13 @@ on:
     paths:
       - "installer/prototype/**"
       - "installer/tests/**"
+      - "build/archiso/core/**"
       - ".github/workflows/redro-setup-checks.yml"
   pull_request:
     paths:
       - "installer/prototype/**"
       - "installer/tests/**"
+      - "build/archiso/core/**"
       - ".github/workflows/redro-setup-checks.yml"
   workflow_dispatch:
 
@@ -35,7 +37,20 @@ jobs:
       - name: Check HTML, assets, and accessibility markers
         run: python3 installer/tests/check-prototype.py
 
+      - name: Check Archiso Core shell syntax
+        run: bash -n build/archiso/core/scripts/*.sh build/archiso/core/desktop/*.sh build/archiso/core/tests/*.sh
+
+      - name: Test captured package manifest
+        run: bash build/archiso/core/tests/test-package-manifest.sh
+
+      - name: Test release metadata generator
+        run: bash build/archiso/core/tests/test-release-metadata.sh
+
+      - name: Test Update Center command construction
+        run: bash build/archiso/core/tests/test-update-center.sh
+
       - name: Report scope
         run: |
-          echo "Prototype checks passed."
-          echo "This workflow does not build an ISO or run the disk installer."
+          echo "REDRO source checks passed."
+          echo "These checks validate source structure and shell behavior only."
+          echo "They do not build an ISO or run the disk installer."
